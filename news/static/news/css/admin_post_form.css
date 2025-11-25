@@ -1,0 +1,10 @@
+    :root{ --brand-yellow:#ffc107; --brand-dark:#212529; }
+    body{ background:#f8f9fa; }
+    .brandbar{ background:var(--brand-dark); color:#fff; }
+    .brandbar a{ color:#fff; text-decoration:none; }
+    .card{ border-radius:14px; }
+    .btn-brand{ background:var(--brand-yellow); border-color:var(--brand-yellow); font-weight:600; }
+    .btn-brand:hover{ filter:brightness(0.95); }
+    .form-label{ font-weight:600; }
+    footer{ background:#212529; color:#fff; }
+    .container-narrow{ max-width: 880px; }

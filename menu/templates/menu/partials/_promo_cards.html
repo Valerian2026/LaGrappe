@@ -1,0 +1,33 @@
+{% load static %}
+{% for d in promos %}
+  <div class="col-12 col-md-6 col-lg-4">
+    <div class="card h-100 shadow-sm border-success">
+      {% if d.image %}
+        <img src="{{ d.image.url }}" class="card-img-top" alt="{{ d.name }}">
+      {% endif %}
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-1">
+          <h5 class="card-title mb-0">{{ d.name }}</h5>
+          <div>
+            <!--<div class="text-muted text-decoration-line-through small">{{ d.price|floatformat:0 }} CDF</div>-->
+            <!--<div class="fw-bold text-success">{{ d.promo_price|floatformat:0 }} CDF</div>-->
+          </div>
+        </div>
+        {% if d.description %}<p class="text-muted small mb-2">{{ d.description }}</p>{% endif %}
+
+        <!-- NOUVEAU: ajout serveur 
+
+        <form action="#" method="post" class="d-grid">#{% url 'cart:add' d.id %}
+          {% csrf_token %}
+          <button class="btn btn-warning w-100 text-dark fw-semibold" type="submit">
+            <i class="bi bi-bag me-1"></i> Ajouter au panier
+          </button>
+        </form>
+-->
+
+      </div>
+    </div>
+  </div>
+{% empty %}
+  <div class="col-12"><div class="alert alert-light border">Aucune promotion en cours.</div></div>
+{% endfor %}

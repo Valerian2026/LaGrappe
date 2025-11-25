@@ -1,0 +1,167 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>La Grappe — Caisse</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <style>
+    :root{ --brand-yellow:#ffc107; --brand-dark:#212529; }
+    body{ font-family: Arial, sans-serif; }
+    .navbar-brand img{ height:70px; }
+    .card-soft{ border:1px solid #e9ecef; border-radius:12px; }
+  </style>
+</head>
+<body class="bg-white">
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
+        <img src="{% static 'img/logo-header.png' %}" alt="Logo La Grappe" class="me-2">
+        <span class="fw-bold text-white">La Grappe</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+          <li class="nav-item"><a class="nav-link" href="{% url 'locations' %}">Nos localisations</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'about' %}">À propos</a></li>
+          {% if user.is_authenticated %}
+            <li class="nav-item"><span class="nav-link">Bonjour, {{ user.first_name|default:user.username }}</span></li>
+            <li class="nav-item">
+              <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-link nav-link p-0">Se déconnecter</button>
+              </form>
+            </li>
+          {% else %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Se connecter</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'accounts:signup' %}">Créer un compte</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HEADER -->
+  <header class="bg-dark text-white py-4 mb-4">
+    <div class="container d-flex align-items-center justify-content-between">
+      <h1 class="h3 mb-0">Caisse – {{ today }}</h1>
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-light btn-sm" href="?export=csv"><i class="bi bi-download"></i> Export CSV</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container pb-5">
+    <div class="row g-4">
+      <!-- Formulaire opération -->
+      <div class="col-lg-5">
+        <div class="card-soft p-3">
+          <h5 class="mb-3">Nouvelle opération</h5>
+          <form method="post" class="vstack gap-2">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="save_op">
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="form-label">Type</label>
+                <select name="op_type" class="form-select" required>
+                  <option value="IN">Entrée (vente)</option>
+                  <option value="OUT">Sortie (dépense)</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label">Montant</label>
+                <input type="number" name="amount" step="0.01" min="0" class="form-control" required>
+              </div>
+            </div>
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="form-label">Méthode</label>
+                <select name="payment_method" class="form-select">
+                  <option value="cash">Cash</option>
+                  <option value="mpesa">M-Pesa</option>
+                  <option value="airtel">Airtel Money</option>
+                  <option value="orange">Orange Money</option>
+                  <option value="card">Carte</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label">Note</label>
+                <input type="text" name="note" class="form-control" placeholder="Référence, motif…">
+              </div>
+            </div>
+            <button class="btn btn-warning text-dark fw-bold mt-2" type="submit">
+              <i class="bi bi-check2-circle"></i> Enregistrer
+            </button>
+          </form>
+        </div>
+        <div class="mt-3 small text-muted">
+          Astuce : En fin de journée, télécharge le CSV et archive-le.
+        </div>
+      </div>
+
+      <!-- Tableau du jour -->
+      <div class="col-lg-7">
+        <div class="card-soft p-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="mb-0">Opérations du jour</h5>
+            <div class="text-end">
+              <div class="small text-success">Entrées : <strong>{{ total_in }}</strong></div>
+              <div class="small text-danger">Sorties : <strong>{{ total_out }}</strong></div>
+              <div>Solde : <span class="badge bg-dark">{{ balance }}</span></div>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle">
+              <thead>
+                <tr>
+                  <th>Heure</th>
+                  <th>Employé</th>
+                  <th>Type</th>
+                  <th class="text-end">Montant</th>
+                  <th>Méthode</th>
+                  <th>Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for op in ops %}
+                  <tr>
+                    <td>{{ op.created_at|date:"H:i" }}</td>
+                    <td>{{ op.employee.username }}</td>
+                    <td>
+                      {% if op.op_type == "IN" %}
+                        <span class="badge text-bg-success">Entrée</span>
+                      {% else %}
+                        <span class="badge text-bg-danger">Sortie</span>
+                      {% endif %}
+                    </td>
+                    <td class="text-end">{{ op.amount }}</td>
+                    <td class="text-muted">{{ op.payment_method|upper }}</td>
+                    <td class="text-muted">{{ op.note }}</td>
+                  </tr>
+                {% empty %}
+                  <tr><td colspan="6" class="text-center text-muted">Aucune opération enregistrée aujourd’hui.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="bg-dark text-white">
+    <div class="container py-4">
+      <p class="text-center text-white-50 mb-0">&copy; 2025 La Grappe — Tous droits réservés</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

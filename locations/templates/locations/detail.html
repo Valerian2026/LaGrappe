@@ -1,0 +1,154 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{{ loc.name }} — Localisation | La Grappe</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <style>
+    :root{ --brand-yellow:#ffc107; --brand-dark:#212529; }
+    body{ font-family: Arial, sans-serif; }
+    .navbar-brand img{ height:70px; }
+    #map{ height: 420px; border-radius: 12px; border:1px solid #e9ecef; }
+    .badge-open{ background:var(--brand-yellow); color:#111; font-weight:700; }
+    .info-card{ border:1px solid #e9ecef; border-radius:12px; padding:16px; }
+  </style>
+</head>
+<body class="bg-white">
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
+        <img src="{% static 'img/logo-header.png' %}" alt="Logo La Grappe" class="me-2">
+        <span class="fw-bold text-white">La Grappe</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+          <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Acceuil</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'locations:index' %}">Localisations</a></li>
+          {% if request.user.is_staff %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'locations:admin_list' %}">Emplacements (Admin)</a></li>
+          {% endif %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'about:page' %}">À propos</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- EN-TÊTE -->
+  <header class="bg-dark text-white py-4 mb-3">
+    <div class="container d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+      <div>
+        <h1 class="mb-1">{{ loc.name }}</h1>
+        <p class="mb-0 text-white-50">
+          {% if loc.address %}{{ loc.address }}{% endif %}{% if loc.city %}{% if loc.address %}, {% endif %}{{ loc.city }}{% endif %}
+        </p>
+      </div>
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-light" href="{% url 'locations:index' %}"><i class="bi bi-arrow-left"></i> Retour à la liste</a>
+        {% if loc.latitude and loc.longitude %}
+          <a class="btn btn-warning text-dark" target="_blank"
+             href="https://www.google.com/maps/dir/?api=1&destination={{ loc.latitude }},{{ loc.longitude }}">
+            <i class="bi bi-sign-turn-right"></i> Itinéraire
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENU -->
+  <main class="container pb-5">
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div id="map" aria-label="Carte de l'emplacement"></div>
+        {% if not loc.latitude or not loc.longitude %}
+          <div class="alert alert-warning mt-3 mb-0">
+            Coordonnées manquantes pour cet emplacement — la carte est centrée par défaut sur Kinshasa.
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="col-lg-5">
+        <div class="info-card">
+          <h5 class="mb-3">Informations</h5>
+          <dl class="row mb-0">
+            <dt class="col-sm-4">Nom</dt>
+            <dd class="col-sm-8">{{ loc.name }}</dd>
+
+            {% if loc.address or loc.city %}
+              <dt class="col-sm-4">Adresse</dt>
+              <dd class="col-sm-8">
+                {% if loc.address %}{{ loc.address }}{% endif %}
+                {% if loc.city %}{% if loc.address %}, {% endif %}{{ loc.city }}{% endif %}
+              </dd>
+            {% endif %}
+
+            {% if loc.phone %}
+              <dt class="col-sm-4">Téléphone</dt>
+              <dd class="col-sm-8"><a href="tel:{{ loc.phone }}">{{ loc.phone }}</a></dd>
+            {% endif %}
+
+            {% if loc.opening_hours %}
+              <dt class="col-sm-4">Horaires</dt>
+              <dd class="col-sm-8"><span class="badge badge-open">{{ loc.opening_hours }}</span></dd>
+            {% endif %}
+
+            {% if loc.latitude and loc.longitude %}
+              <dt class="col-sm-4">Coordonnées</dt>
+              <dd class="col-sm-8">
+                {{ loc.latitude }}, {{ loc.longitude }}
+              </dd>
+            {% endif %}
+          </dl>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-dark text-white">
+    <div class="container py-4">
+      <p class="text-center text-white-50 mb-0">&copy; 2025 La Grappe — Tous droits réservés</p>
+    </div>
+  </footer>
+
+  <!-- JS -->
+  <script>
+    // Valeurs préparées côté Django (null si absentes)
+    const LAT = {{ loc.latitude|default:"null" }};
+    const LNG = {{ loc.longitude|default:"null" }};
+    const TITLE = "{{ loc.name|escapejs }}";
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // Centre par défaut sur Kinshasa si coord. manquantes
+      const hasCoords = (LAT !== null && LNG !== null);
+      const center = hasCoords ? [LAT, LNG] : [-4.325, 15.322];
+      const zoom = hasCoords ? 15 : 12;
+
+      const map = L.map('map').setView(center, zoom);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 20,
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(map);
+
+      if (hasCoords){
+        L.marker([LAT, LNG]).addTo(map).bindPopup(`<b>${TITLE}</b>`);
+      }
+    });
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

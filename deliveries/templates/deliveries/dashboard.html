@@ -1,0 +1,230 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Tableau de bord — Livreur</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap 5 + Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+  <style>
+    :root{ --brand-yellow:#ffc107; --brand-dark:#212529; }
+    body{ font-family: Arial, sans-serif; background:#f8f9fa; }
+    .navbar-brand img{ height:70px; }
+    .badge-cart{ position:absolute; top:-6px; right:-10px; }
+    footer{ background:var(--brand-dark); color:#fff; }
+  </style>
+</head>
+
+<!-- body en flex colonne et hauteur min écran -->
+<body class="d-flex flex-column min-vh-100">
+
+  <!-- ===== En-tête ===== -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="/">
+        <img src="{% static 'img/logo-header.png' %}" alt="Logo La Grappe" class="me-2">
+        <span class="fw-bold">La Grappe</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarsExample" aria-controls="navbarsExample" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarsExample">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="/">Accueil</a></li>
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="{% url 'deliveries:validate' %}">Valider la livraison</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== Contenu principal dans <main> pour pousser le footer ===== -->
+  <main class="flex-grow-1">
+    <div class="container py-4">
+
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="m-0">Tableau de bord — Livreur</h2>
+        <a class="btn btn-outline-secondary btn-sm" href="{% url 'deliveries:dashboard' %}">Rafraîchir</a>
+      </div>
+
+      <!-- Messages Django -->
+      {% if messages %}
+        <div class="mb-2">
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} mb-2" role="alert">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <!-- Stats -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4">
+          <div class="border rounded p-3 bg-white">
+            <div class="small text-muted">Total</div>
+            <div class="fs-4 fw-semibold">{{ stats.total }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4">
+          <div class="border rounded p-3 bg-white">
+            <div class="small text-muted">En attente / en cours</div>
+            <div class="fs-4 fw-semibold">{{ stats.pending }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4">
+          <div class="border rounded p-3 bg-white">
+            <div class="small text-muted">Livrées</div>
+            <div class="fs-4 fw-semibold">{{ stats.delivered }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Scanner QR -->
+        <div class="col-12 col-lg-5">
+          <div class="border rounded p-3 bg-white">
+            <h5 class="mb-3">Scanner un QR</h5>
+            <div id="reader" style="max-width: 360px;"></div>
+            <div id="scan-status" class="mt-3 small text-muted">Caméra : initialisation…</div>
+
+            <!-- Fallback manuel -->
+            <form id="fallback-form" class="mt-3">
+              {% csrf_token %}
+              <div class="input-group">
+                <input type="text" class="form-control" name="qr_fallback" id="qr_fallback" placeholder="Saisir le code QR manuellement">
+                <button class="btn btn-primary" type="submit">Valider</button>
+              </div>
+            </form>
+
+            <div id="scan-alert" class="alert mt-3 d-none" role="alert"></div>
+          </div>
+        </div>
+
+        <!-- Tableau des livraisons -->
+        <div class="col-12 col-lg-7">
+          <div class="border rounded p-3 bg-white">
+            <h5 class="mb-3">Mes livraisons</h5>
+            <div class="table-responsive">
+              <table class="table table-sm align-middle">
+                <thead>
+                  <tr>
+                    <th>#</th><th>Commande</th><th>Client</th><th>Adresse</th><th>Statut</th><th>QR</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for d in deliveries %}
+                  <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td class="fw-semibold">{{ d.order_id }}</td>
+                    <td>{{ d.customer_name }}</td>
+                    <td style="min-width:220px">{{ d.address|linebreaksbr }}</td>
+                    <td>
+                      {% if d.status == "delivered" %}
+                        <span class="badge text-bg-success">Livrée</span>
+                      {% elif d.status == "on_the_way" %}
+                        <span class="badge text-bg-warning">En cours</span>
+                      {% else %}
+                        <span class="badge text-bg-secondary">En attente</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if d.qr_code %}
+                        <img src="{% url 'deliveries:qr_png' d.qr_code %}" alt="QR" width="56" height="56" class="rounded border">
+                      {% else %}-{% endif %}
+                    </td>
+                  </tr>
+                  {% empty %}
+                  <tr><td colspan="6" class="text-muted">Aucune livraison pour l’instant.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            <div class="small text-muted">Astuce : clique sur “Rafraîchir” après un scan réussi si la liste ne se met pas à jour automatiquement.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== Footer poussé en bas ===== -->
+  <footer class="mt-auto py-3">
+    <div class="container text-center small">
+      &copy; {{ now|date:"Y" }} <span class="fw-bold">La Grappe</span> — Tous droits réservés
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+  (function(){
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== "") {
+        const cookies = document.cookie.split(";");
+        for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + "=")) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+    const csrftoken = getCookie("csrftoken");
+
+    const statusEl = document.getElementById("scan-status");
+    const alertEl  = document.getElementById("scan-alert");
+    function showAlert(kind, msg){
+      alertEl.className = "alert alert-" + kind;
+      alertEl.textContent = msg;
+      alertEl.classList.remove("d-none");
+      setTimeout(()=>alertEl.classList.add("d-none"), 3500);
+    }
+
+    async function validateToken(token){
+      const form = new FormData();
+      form.append("qr", token);
+      const res = await fetch("{% url 'deliveries:validate' %}", {
+        method: "POST",
+        headers: {"X-CSRFToken": csrftoken},
+        body: form
+      });
+      const data = await res.json().catch(()=>({ok:false, msg:"Réponse invalide"}));
+      if (data.ok){
+        showAlert("success", data.msg || "Validé");
+        setTimeout(()=>location.reload(), 600);
+      } else {
+        showAlert(res.status===403 ? "warning" : "danger", data.msg || "Échec de validation");
+      }
+    }
+
+    document.getElementById("fallback-form").addEventListener("submit", function(e){
+      e.preventDefault();
+      const t = document.getElementById("qr_fallback").value.trim();
+      if (t) validateToken(t);
+    });
+
+    const html5QrCode = new Html5Qrcode("reader");
+    html5QrCode.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: 250 },
+      (decodedText) => {
+        statusEl.textContent = "QR détecté, validation…";
+        validateToken(decodedText);
+      },
+      (errorMsg) => { }
+    ).then(()=> {
+      statusEl.textContent = "Caméra prête. Scanne un QR…";
+    }).catch(err=>{
+      statusEl.textContent = "Impossible d’accéder à la caméra. Utilise le champ manuel.";
+      console.error(err);
+    });
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,353 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>La Grappe — Mon Panier</title>
+
+  <!-- Bootstrap + Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+  <style>
+    :root{ --brand-yellow:#ffc107; --brand-dark:#212529; }
+    body{ font-family: Arial, sans-serif; }
+
+    .navbar-brand img{ height:70px; }
+
+    .section-title{ font-weight:700; margin-bottom:1rem; }
+
+    .soft-card{
+      border:1px solid #e9ecef;
+      border-radius:12px;
+      padding:20px;
+      background:#fff;
+      transition:.2s;
+    }
+    .soft-card:hover{ box-shadow:0 8px 24px rgba(0,0,0,.08); transform: translateY(-1px); }
+
+    .greet-badge{
+      background: var(--brand-yellow);
+      color:#111;
+      font-weight:700;
+      padding:2px 10px;
+      border-radius:999px;
+      display:inline-block;
+      line-height:1.2;
+    }
+    .nav-link .greet-badge{ margin-left:.35rem; }
+
+    .qty-btn { min-width: 36px; }
+    .summary-line { display:flex; justify-content:space-between; align-items:center; margin:.5rem 0; }
+    .summary-line .label { color:#6c757d; }
+    .summary-total { font-size:1.25rem; font-weight:700; }
+    .table > :not(caption) > * > * { vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-white">
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
+        <img src="{% static 'img/logo-header.png' %}" alt="Logo La Grappe" class="me-2">
+        <span class="fw-bold text-white">La Grappe</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+          <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Acceuil</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HEADER -->
+  <header class="bg-dark text-white py-5">
+    <div class="container text-center">
+      <h1 class="fw-bold">🛒 Mon Panier</h1>
+      <p class="text-white-50 mb-0">Gérez vos articles et passez au paiement en toute simplicité</p>
+    </div>
+  </header>
+
+  <!-- CONTENU -->
+  <main class="container py-5">
+    <div class="row g-4">
+      <!-- Colonne gauche : Table du panier -->
+      <div class="col-lg-8">
+        <h2 class="section-title">Votre sélection</h2>
+        <div class="soft-card">
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead>
+                <tr>
+                  <th>Produit</th>
+                  <th class="text-center">Prix</th>
+                  <th class="text-center">Quantité</th>
+                  <th class="text-end">Sous-total</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="cart-table-body"><!-- lignes JS --></tbody>
+            </table>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 mt-2">
+            <a href="{% url 'home' %}" class="btn btn-outline-secondary">← Continuer mes achats</a>
+            <button id="clear-btn" class="btn btn-outline-secondary">Vider le panier</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Colonne droite : Récapitulatif / Paiement -->
+      <div class="col-lg-4">
+        <h2 class="section-title">Récapitulatif</h2>
+        <div class="soft-card">
+          <div class="summary-line">
+            <span class="label">Total</span>
+            <span id="cart-total" class="summary-total">0&nbsp;$</span>
+          </div>
+
+          <hr>
+
+          <p class="text-muted small mb-3">
+            Le montant total sera vérifié côté serveur avant la <strong>réservation Flexpay</strong>.
+            L’acompte et la durée (jours) sont saisis avant la confirmation.
+          </p>
+
+          <!-- Ouvre la modale Flexpay (POST ensuite) -->
+          <button id="checkout-btn" type="button" class="btn btn-dark w-100 mb-2" data-bs-toggle="modal" data-bs-target="#flexpayModal">
+            Passer la commande
+          </button>
+          <a href="{% url 'payments:modalites' %}" class="btn btn-outline-dark w-100">
+            Voir les modalités Flexpay
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Modale Flexpay: saisie MSISDN / acompte / jours ===== -->
+    <div class="modal fade" id="flexpayModal" tabindex="-1" aria-labelledby="flexpayModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="flexpayModalLabel">Paiement fractionné — Flexpay</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Numéro Mobile Money (MSISDN)</label>
+              <input type="tel" class="form-control" id="fp-msisdn" placeholder="+2547XXXXXXXX" required>
+              <div class="form-text">Ex. Kenya: +2547…, RDC: +2439…</div>
+            </div>
+            <div class="row g-2">
+              <div class="col-sm-6">
+                <label class="form-label">Acompte</label>
+                <input type="number" class="form-control" id="fp-deposit" min="0" step="0.01" placeholder="0">
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label">Délai (jours)</label>
+                <input type="number" class="form-control" id="fp-days" min="7" max="120" value="45">
+              </div>
+            </div>
+            <div class="mt-3">
+              <small class="text-muted">Total estimé panier : <strong id="fp-total-preview">0 $</strong></small>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+            <button id="fp-submit" class="btn btn-dark">Confirmer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Formulaire caché: envoi POST vers Django -->
+    <form id="flexpay-form" action="{% url 'payments:flexpay_book' %}" method="post" class="d-none">
+      {% csrf_token %}
+      <input type="hidden" name="name" value="Panier La Grappe">
+      <input type="hidden" name="amount" id="fp-amount">
+      <input type="hidden" name="msisdn" id="fp-msisdn-hidden">
+      <input type="hidden" name="deposit" id="fp-deposit-hidden">
+      <input type="hidden" name="days" id="fp-days-hidden">
+    </form>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-dark text-white">
+    <div class="container py-4">
+      <p class="text-center text-white-50 mb-0">&copy; 2025 La Grappe — Tous droits réservés</p>
+    </div>
+  </footer>
+
+  <!-- ======== SCRIPTS ======== -->
+  <script>
+    // ===== Utilitaires =====
+    const KEY = 'lagrappe_cart';
+    const fmt = new Intl.NumberFormat('fr-FR', { style:'currency', currency:'USD', maximumFractionDigits:0 });
+
+    function loadCart(){
+      try{
+        const raw = JSON.parse(localStorage.getItem(KEY)) || {};
+        for(const [id, v] of Object.entries(raw)){
+          if(typeof v === 'number'){ raw[id] = { name: id, price: 0, qty: v }; }
+          else { raw[id].price = Number(raw[id].price||0); raw[id].qty = Number(raw[id].qty||0); }
+        }
+        return raw;
+      }catch{ return {}; }
+    }
+    function saveCart(cart){ localStorage.setItem(KEY, JSON.stringify(cart)); updateCartBadge(cart); }
+    function updateCartBadge(cart){
+      const count = Object.values(cart).reduce((a,b)=> a + Number(b.qty||0), 0);
+      const badge = document.getElementById('cart-count');
+      if (badge) badge.textContent = count;
+    }
+
+    function cartItemsArray(cart){
+      return Object.entries(cart).map(([id, it]) => ({
+        id, name: it.name || id, price: Number(it.price||0), qty: Number(it.qty||0),
+        line: Number(it.price||0) * Number(it.qty||0),
+      })).filter(x => x.qty > 0);
+    }
+
+    function rowTemplate(item){
+      return `
+        <tr>
+          <td>${item.name}</td>
+          <td class="text-center">${fmt.format(item.price)}</td>
+          <td class="text-center">
+            <div class="btn-group" role="group">
+              <button class="btn btn-outline-secondary qty-btn" data-dec="${item.id}">−</button>
+              <button class="btn btn-outline-secondary disabled qty-btn">${item.qty}</button>
+              <button class="btn btn-outline-secondary qty-btn" data-inc="${item.id}">+</button>
+            </div>
+          </td>
+          <td class="text-end"><strong>${fmt.format(item.line)}</strong></td>
+          <td class="text-end">
+            <button class="btn btn-outline-danger btn-sm" data-del="${item.id}" title="Supprimer"><i class="bi bi-trash3"></i></button>
+          </td>
+        </tr>`;
+    }
+
+    function renderCart(){
+      const tbody = document.getElementById('cart-table-body');
+      const totalEl = document.getElementById('cart-total');
+      const cart = loadCart();
+      const items = cartItemsArray(cart);
+
+      tbody.innerHTML = '';
+      let total = 0;
+
+      if(items.length===0){
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted">Votre panier est vide.</td></tr>`;
+      }else{
+        items.forEach(it=>{
+          total += it.line;
+          tbody.insertAdjacentHTML('beforeend', rowTemplate(it));
+        });
+      }
+      if(totalEl) totalEl.textContent = fmt.format(total);
+      updateCartBadge(cart);
+    }
+
+    function incItem(id){
+      const cart = loadCart();
+      if(!cart[id]) return;
+      cart[id].qty += 1;
+      saveCart(cart); renderCart();
+    }
+    function decItem(id){
+      const cart = loadCart();
+      if(!cart[id]) return;
+      cart[id].qty -= 1;
+      if(cart[id].qty <= 0) delete cart[id];
+      saveCart(cart); renderCart();
+    }
+    function delItem(id){
+      const cart = loadCart();
+      delete cart[id];
+      saveCart(cart); renderCart();
+    }
+    function clearCart(){
+      localStorage.setItem(KEY, JSON.stringify({}));
+      renderCart();
+    }
+
+    document.addEventListener('click', (e)=>{
+      const inc = e.target.closest('[data-inc]');
+      const dec = e.target.closest('[data-dec]');
+      const del = e.target.closest('[data-del]');
+      if(inc) incItem(inc.getAttribute('data-inc'));
+      if(dec) decItem(dec.getAttribute('data-dec'));
+      if(del) delItem(del.getAttribute('data-del'));
+    });
+
+    document.getElementById('clear-btn').addEventListener('click', clearCart);
+
+    // ===== Synchro serveur (facultatif) avant ouverture modale =====
+    function getCookie(name){
+      const m = document.cookie.match('(^|;)\\s*'+name+'\\s*=\\s*([^;]+)');
+      return m ? m.pop() : '';
+    }
+
+    document.getElementById('checkout-btn').addEventListener('click', async (e)=>{
+      const cart = loadCart();
+      if(Object.keys(cart).length === 0){
+        e.preventDefault();
+        alert('Votre panier est vide.');
+        return;
+      }
+      try{
+        await fetch("{% url 'cart:sync' %}", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-CSRFToken": getCookie("csrftoken") },
+          body: JSON.stringify({ items: cart })
+        });
+      }catch(err){
+        console.warn(err);
+      }
+      // l’ouverture de la modale est gérée par data-bs-toggle="modal"
+    });
+
+    // Affiche le total dans la modale à l’ouverture
+    document.getElementById('flexpayModal')?.addEventListener('show.bs.modal', () => {
+      const totalText = document.getElementById('cart-total')?.textContent || '0';
+      document.getElementById('fp-total-preview').textContent = totalText;
+    });
+
+    // Soumission POST vers /paiements/flexpay/book/
+    document.getElementById('fp-submit').addEventListener('click', (e)=>{
+      e.preventDefault();
+
+      // Total affiché -> nombre
+      const totalEl = document.getElementById('cart-total');
+      const rawTotal = (totalEl?.textContent || '0').replace(/[^\d.,]/g,'').replace(',', '.');
+      const amount = rawTotal || '0';
+
+      const msisdn  = document.getElementById('fp-msisdn').value.trim();
+      const deposit = document.getElementById('fp-deposit').value || '0';
+      const days    = document.getElementById('fp-days').value || '45';
+
+      if(!msisdn){
+        alert("Veuillez saisir un numéro Mobile Money.");
+        return;
+      }
+
+      document.getElementById('fp-amount').value         = amount;
+      document.getElementById('fp-msisdn-hidden').value  = msisdn;
+      document.getElementById('fp-deposit-hidden').value = deposit;
+      document.getElementById('fp-days-hidden').value    = days;
+
+      document.getElementById('flexpay-form').submit(); // POST avec CSRF
+    });
+
+    document.addEventListener('DOMContentLoaded', renderCart);
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

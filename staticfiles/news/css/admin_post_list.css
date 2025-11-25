@@ -1,0 +1,6 @@
+    :root{ --brand-yellow:#ffc107; --brand-dark:#212529; }
+    body{ background:#f8f9fa; }
+    .brandbar{ background:var(--brand-dark); color:#fff; }
+    .brandbar a{ color:#fff; text-decoration:none; }
+    .table thead th{ white-space:nowrap; }
+    .badge-pill{ border:1px solid #dee2e6; background:#f8f9fa; }

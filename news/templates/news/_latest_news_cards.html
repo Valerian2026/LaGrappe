@@ -1,0 +1,33 @@
+{% comment %} Rend SEULEMENT les cartes (colonnes), pas le wrapper .row {% endcomment %}
+{% for post in posts %}
+  <div class="col-12 col-md-6 col-lg-4">
+    <div class="card h-100 border-1 rounded-3">
+      {% if post.cover %}
+        <img src="{{ post.cover.url }}" class="card-img-top" alt="{{ post.title }}">
+      {% else %}
+        <img src="https://via.placeholder.com/1200x800?text=Actualit%C3%A9" class="card-img-top" alt="{{ post.title }}">
+      {% endif %}
+
+      <div class="card-body">
+        <div class="d-flex align-items-start justify-content-between mb-2">
+          <h5 class="card-title mb-0" style="max-width:80%;">{{ post.title }}</h5>
+          {% with d=post.published_at|default:post.updated_at %}
+            <span class="badge rounded-pill bg-light text-dark border fw-semibold">
+              {{ d|date:"m/Y" }}
+            </span>
+          {% endwith %}
+        </div>
+
+        <p class="text-muted mb-3">
+          {% if post.summary %}{{ post.summary }}{% else %}{{ post.body|truncatewords:22 }}{% endif %}
+        </p>
+
+        <a href="{% url 'news:detail' post.slug %}" class="btn btn-outline-dark w-100">Lire</a>
+      </div>
+    </div>
+  </div>
+{% empty %}
+  <div class="col-12">
+    <div class="alert alert-secondary mb-0">Aucune actualité pour le moment.</div>
+  </div>
+{% endfor %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5">
+
+  <div class="text-center mb-5">
+    <h1 class="fw-bold">🧾 Validation de la commande</h1>
+    <p class="text-muted">Choisissez votre mode de paiement pour finaliser votre achat</p>
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+
+          <form action="{% url 'cart:checkout' %}" method="post" class="needs-validation" novalidate>
+            {% csrf_token %}
+
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Mode de paiement</label>
+              <div class="list-group">
+                <label class="list-group-item d-flex align-items-start gap-3">
+                  <input class="form-check-input mt-1" type="radio" name="payment_method" value="cash" required>
+                  <div>
+                    <div class="fw-semibold">💵 Cash</div>
+                    <small class="text-muted">Paiement direct à la caisse (le caissier validera la commande)</small>
+                  </div>
+                </label>
+
+                <label class="list-group-item d-flex align-items-start gap-3">
+                  <input class="form-check-input mt-1" type="radio" name="payment_method" value="flexpay">
+                  <div class="w-100">
+                    <div class="fw-semibold">📱 Flexpay (Mobile Money)</div>
+                    <small class="text-muted">Vous serez invité à confirmer via votre téléphone (OTP)</small>
+
+                    <div class="mt-2">
+                      <label for="id_msisdn" class="form-label small">Numéro Mobile Money</label>
+                      <input type="tel" class="form-control" id="id_msisdn" name="msisdn"
+                             placeholder="Ex: 099xxxxxxx">
+                      <div class="form-text text-muted">Obligatoire uniquement pour Flexpay</div>
+                    </div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="d-grid">
+              <button type="submit" class="btn btn-dark btn-lg">
+                <i class="bi bi-cart-check"></i> Passer la commande
+              </button>
+            </div>
+          </form>
+
+        </div>
+      </div>
+
+      <div class="alert alert-secondary mt-4">
+        <h6 class="fw-semibold mb-2">💡 Informations</h6>
+        <ul class="small mb-0">
+          <li>Le montant final sera recalculé côté serveur avant validation.</li>
+          <li>Les ventes Cash apparaissent immédiatement dans le tableau de l’espace employé.</li>
+          <li>Les paiements Flexpay sont validés après confirmation de l’opérateur.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

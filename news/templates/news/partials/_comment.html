@@ -1,0 +1,32 @@
+<div class="comment mb-2 {% if level %}reply{% endif %}">
+  <div class="d-flex justify-content-between">
+    <strong>{{ c.author_display }}</strong>
+    <span class="text-muted small">{{ c.created_at|date:"d/m/Y H:i" }}</span>
+  </div>
+  <div class="mt-1">{{ c.content|linebreaksbr }}</div>
+  <div class="mt-2">
+    <a href="#" class="reply-btn small" data-id="{{ c.id }}">Répondre</a>
+  </div>
+
+  <!-- Formulaire de réponse, masqué par défaut -->
+  <div id="reply-zone-{{ c.id }}" class="mt-2 d-none">
+    <form method="post" action="{% url 'news:comment' c.post.slug %}">
+      {% csrf_token %}
+      <input type="hidden" name="parent_id" value="{{ c.id }}">
+      <div class="mb-2">
+        <textarea name="content" rows="2" class="form-control" placeholder="Votre réponse…"></textarea>
+      </div>
+      {% if not request.user.is_authenticated %}
+        <div class="row g-2">
+          <div class="col-md-6"><input type="text" name="name" class="form-control" placeholder="Votre nom (si invité)"></div>
+          <div class="col-md-6"><input type="email" name="email" class="form-control" placeholder="Email (si invité)"></div>
+        </div>
+      {% endif %}
+      <button class="btn btn-sm btn-dark mt-2">Répondre</button>
+    </form>
+  </div>
+</div>
+
+{% for r in c.replies.all %}
+  {% include "news/partials/_comment.html" with c=r level=level|add:1 %}
+{% endfor %}

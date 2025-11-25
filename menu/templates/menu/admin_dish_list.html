@@ -1,0 +1,117 @@
+{% load static %}
+<!DOCTYPE html><html lang="fr"><head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Plats — Gestion | La Grappe</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<style>:root{--brand-yellow:#ffc107;--brand-dark:#212529} html,body{height:100%} body{display:flex;flex-direction:column;min-height:100vh;background:#f8f9fa} main{flex:1} .navbar-dark{background:var(--brand-dark)} .navbar-brand img{height:45px}</style>
+</head><body>
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
+      <img src="{% static 'img/logo-header.png' %}" class="me-2"><span class="fw-bold text-white">La Grappe</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto gap-2">
+        <li class="nav-item">
+          <form method="get" class="d-flex" action="">
+            <select name="category" class="form-select form-select-sm me-2">
+              <option value="">— Toutes les rubriques —</option>
+              {% for c in categories %}
+                <option value="{{ c.id }}" {% if active_category == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn btn-sm btn-outline-light" type="submit">Filtrer</button>
+          </form>
+        </li>
+        <li class="nav-item"><a class="btn btn-sm btn-outline-light" href="{% url 'menu:admin_category_list' %}">Rubriques</a></li>
+        <li class="nav-item"><a class="btn btn-sm btn-warning text-dark fw-bold" href="{% url 'menu:admin_dish_create' %}">+ Nouveau plat</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <div class="container py-4">
+    <h3 class="mb-3">Plats</h3>
+    {% if messages %}{% for m in messages %}<div class="alert alert-{{ m.tags }}">{{ m }}</div>{% endfor %}{% endif %}
+
+    <div class="card shadow-sm">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Plat</th>
+              <th>Rubrique</th>
+              <th>Prix</th>
+              <th>Promo</th>
+              <th>Réduc (%)</th>
+              <th>Ordre</th>
+              <th>Disponible</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in dishes %}
+              <tr>
+                <td class="fw-semibold">
+                  {{ d.name }}
+                  {% if d.is_promo %}
+                    <span class="badge text-bg-danger ms-1">-{{ d.discount_percent }}%</span>
+                  {% endif %}
+                </td>
+                <td>{{ d.category.name }}</td>
+                <td>
+                  {% if d.is_promo %}
+                    <span class="text-decoration-line-through text-muted small">{{ d.price }} $</span><br>
+                    <span class="fw-bold text-success">{{ d.promo_price }} $</span>
+                  {% else %}
+                    {{ d.price }} $
+                  {% endif %}
+                </td>
+                <td>
+                  {% if d.is_promo %}
+                    <span class="badge text-bg-danger">Oui</span>
+                  {% else %}
+                    <span class="badge text-bg-secondary">Non</span>
+                  {% endif %}
+                </td>
+                <td>{% if d.is_promo %}{{ d.discount_percent }}{% else %}-{% endif %}</td>
+                <td>{{ d.order }}</td>
+                <td>{% if d.is_available %}<span class="badge text-bg-success">Oui</span>{% else %}<span class="badge text-bg-secondary">Non</span>{% endif %}</td>
+                <td class="text-end">
+                  <a class="btn btn-sm btn-outline-secondary" href="{% url 'menu:admin_dish_edit' d.pk %}">Modifier</a>
+                  <form method="post" action="{% url 'menu:admin_dish_delete' d.pk %}" class="d-inline"
+                        onsubmit="return confirm('Supprimer « {{ d.name|escapejs }} » ?');">
+                    {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="8" class="text-center text-muted p-4">Aucun plat.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% if dishes.paginator.num_pages > 1 %}
+      <nav class="mt-3"><ul class="pagination mb-0">
+        {% if dishes.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ dishes.previous_page_number }}{% if active_category %}&category={{ active_category }}{% endif %}">Précédent</a></li>
+        {% else %}<li class="page-item disabled"><span class="page-link">Précédent</span></li>{% endif %}
+        {% for p in dishes.paginator.page_range %}
+          <li class="page-item {% if p == dishes.number %}active{% endif %}">
+            <a class="page-link" href="?page={{ p }}{% if active_category %}&category={{ active_category }}{% endif %}">{{ p }}</a>
+          </li>
+        {% endfor %}
+        {% if dishes.has_next %}<li class="page-item"><a class="page-link" href="?page={{ dishes.next_page_number }}{% if active_category %}&category={{ active_category }}{% endif %}">Suivant</a></li>
+        {% else %}<li class="page-item disabled"><span class="page-link">Suivant</span></li>{% endif %}
+      </ul></nav>
+    {% endif %}
+  </div>
+</main>
+
+<footer class="mt-auto bg-dark text-white"><div class="container py-3"><p class="text-center text-white-50 mb-0">&copy; 2025 La Grappe</p></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

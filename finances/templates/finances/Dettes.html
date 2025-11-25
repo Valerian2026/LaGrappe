@@ -1,0 +1,219 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>La Grappe — Dettes & Investisseurs</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <style>
+    :root{ --brand-yellow:#ffc107; --brand-dark:#212529; }
+    body{ font-family: Arial, sans-serif; }
+    .navbar-brand img{ height:70px; }
+    .card-soft{ border:1px solid #e9ecef; border-radius:12px; }
+  </style>
+</head>
+<body class="bg-white">
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
+        <img src="{% static 'img/logo-header.png' %}" alt="Logo La Grappe" class="me-2">
+        <span class="fw-bold text-white">La Grappe</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+          <li class="nav-item"><a class="nav-link" href="{% url 'locations' %}">Nos localisations</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'about' %}">À propos</a></li>
+          {% if user.is_authenticated %}
+            <li class="nav-item"><span class="nav-link">Bonjour, {{ user.first_name|default:user.username }}</span></li>
+            <li class="nav-item">
+              <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-link nav-link p-0">Se déconnecter</button>
+              </form>
+            </li>
+          {% else %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Se connecter</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'accounts:signup' %}">Créer un compte</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HEADER -->
+  <header class="bg-dark text-white py-4 mb-4">
+    <div class="container d-flex align-items-center justify-content-between">
+      <h1 class="h3 mb-0">Dettes & Investisseurs</h1>
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-light btn-sm" href="{% url 'finances:caisse' %}">Aller à la caisse</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container pb-5">
+    <div class="row g-4">
+      <!-- Colonne formulaires -->
+      <div class="col-lg-5 vstack gap-4">
+        <!-- Investisseur -->
+        <div class="card-soft p-3">
+          <h5 class="mb-3">Nouvel investisseur</h5>
+          <form method="post" class="vstack gap-2">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_investor">
+            <div class="row g-2">
+              <div class="col-12"><input name="name" class="form-control" placeholder="Nom *" required></div>
+              <div class="col-6"><input name="phone" class="form-control" placeholder="Téléphone"></div>
+              <div class="col-6"><input name="email" class="form-control" placeholder="Email"></div>
+            </div>
+            <button class="btn btn-warning text-dark fw-bold mt-2" type="submit"><i class="bi bi-person-plus"></i> Ajouter</button>
+          </form>
+        </div>
+
+        <!-- Dette -->
+        <div class="card-soft p-3">
+          <h5 class="mb-3">Nouvelle dette</h5>
+          <form method="post" class="vstack gap-2">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_debt">
+            <div class="row g-2">
+              <div class="col-12">
+                <select name="investor" class="form-select" required>
+                  <option value="">— Choisir investisseur —</option>
+                  {% for inv in investors %}
+                    <option value="{{ inv.id }}">{{ inv.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-6"><input name="principal" type="number" step="0.01" min="0" class="form-control" placeholder="Principal *" required></div>
+              <div class="col-6"><input name="start_date" type="date" class="form-control" placeholder="Date *" required></div>
+            </div>
+            <div class="row g-2">
+              <div class="col-6"><input name="rate_annual" type="number" step="0.01" min="0" class="form-control" placeholder="Taux annuel (%)"></div>
+              <div class="col-6"><input name="note" class="form-control" placeholder="Note"></div>
+            </div>
+            <button class="btn btn-warning text-dark fw-bold mt-2" type="submit"><i class="bi bi-journal-plus"></i> Enregistrer</button>
+          </form>
+        </div>
+
+        <!-- Remboursement -->
+        <div class="card-soft p-3">
+          <h5 class="mb-3">Nouveau remboursement</h5>
+          <form method="post" class="vstack gap-2">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_repayment">
+            <div class="row g-2">
+              <div class="col-12">
+                <select name="debt" class="form-select" required>
+                  <option value="">— Choisir dette —</option>
+                  {% for d in debts %}
+                    <option value="{{ d.id }}">#{{ d.id }} – {{ d.investor.name }} (reste {{ d.balance }})</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-6"><input name="amount" type="number" step="0.01" min="0" class="form-control" placeholder="Montant *" required></div>
+              <div class="col-6">
+                <select name="method" class="form-select">
+                  <option value="cash">Cash</option>
+                  <option value="mpesa">M-Pesa</option>
+                  <option value="airtel">Airtel Money</option>
+                  <option value="orange">Orange Money</option>
+                  <option value="bank">Virement</option>
+                </select>
+              </div>
+            </div>
+            <input name="note" class="form-control" placeholder="Note (optionnel)">
+            <button class="btn btn-warning text-dark fw-bold mt-2" type="submit"><i class="bi bi-cash-coin"></i> Enregistrer</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Colonne listes -->
+      <div class="col-lg-7 vstack gap-4">
+        <!-- Dettes -->
+        <div class="card-soft p-3">
+          <h5 class="mb-3">Dettes en cours</h5>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Investisseur</th>
+                  <th>Principal</th>
+                  <th>Remboursé</th>
+                  <th>Reste</th>
+                  <th>Début</th>
+                  <th>Taux</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for d in debts %}
+                  <tr>
+                    <td>{{ d.id }}</td>
+                    <td>{{ d.investor.name }}</td>
+                    <td>{{ d.principal }}</td>
+                    <td>{{ d.total_repaid }}</td>
+                    <td>
+                      {% if d.balance > 0 %}
+                        <span class="badge text-bg-warning">{{ d.balance }}</span>
+                      {% else %}
+                        <span class="badge text-bg-success">Soldée</span>
+                      {% endif %}
+                    </td>
+                    <td>{{ d.start_date }}</td>
+                    <td>{{ d.rate_annual }}%</td>
+                  </tr>
+                {% empty %}
+                  <tr><td colspan="7" class="text-center text-muted">Aucune dette enregistrée.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Derniers remboursements -->
+        <div class="card-soft p-3">
+          <h5 class="mb-3">Derniers remboursements</h5>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Dette</th>
+                  <th>Investisseur</th>
+                  <th class="text-end">Montant</th>
+                  <th>Méthode</th>
+                  <th>Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in repayments %}
+                  <tr>
+                    <td>{{ r.date }}</td>
+                    <td>#{{ r.debt.id }}</td>
+                    <td>{{ r.debt.investor.name }}</td>
+                    <td class="text-end">{{ r.amount }}</td>
+                    <td class="text-muted">{{ r.method|upper }}</td>
+                    <td class="text-muted">{{ r.note }}</td>
+                  </tr>
+                {% empty %}
+                  <tr><td colspan="6" class="text-center text-muted">Aucun remboursement enregistré.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-dark text-white">
+    <div class="container py-4">
+      <p class="text-center text-white-50 mb-0">&copy; 2025 La Grappe

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5 text-center">
+  <div class="alert alert-info fs-5 mb-4">
+    Paiement Flexpay en cours…
+  </div>
+  <p class="text-muted mb-4">
+    Validez le paiement sur votre téléphone (OTP), puis cliquez ci-dessous.
+  </p>
+  <a class="btn btn-success btn-lg" href="{% url 'cart:flexpay_confirm' %}">
+    J’ai payé
+  </a>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+<section class="container my-4">
+  <div class="d-flex align-items-center justify-content-between mb-2">
+    <h2 class="m-0">Actualités</h2>
+    <a class="btn btn-outline-dark btn-sm" href="{% url 'news:list' %}">Voir tout</a>
+  </div>
+
+  <div class="row g-4">
+    {% for post in latest_news %}
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100 border-1 rounded-3">
+          {% if post.cover %}
+            <img src="{{ post.cover.url }}" class="card-img-top" alt="{{ post.title }}">
+          {% else %}
+            <img src="https://via.placeholder.com/1200x800?text=Actualit%C3%A9" class="card-img-top" alt="{{ post.title }}">
+          {% endif %}
+
+          <div class="card-body">
+            <div class="d-flex align-items-start justify-content-between mb-2">
+              <h5 class="card-title mb-0" style="max-width:80%;">{{ post.title }}</h5>
+              <span class="badge rounded-pill bg-light text-dark border fw-semibold">
+                {{ post.created_at|date:"m/Y" }}
+              </span>
+            </div>
+            <p class="text-muted mb-3">
+              {% if post.summary %}{{ post.summary }}{% else %}{{ post.body|truncatewords:22 }}{% endif %}
+            </p>
+            <a href="{% url 'news:detail' post.slug %}" class="btn btn-outline-dark w-100">Lire</a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="alert alert-secondary mb-0">Aucune actualité pour le moment.</div>
+      </div>
+    {% endfor %}
+  </div>
+</section>

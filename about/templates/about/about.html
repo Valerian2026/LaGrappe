@@ -1,0 +1,376 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>La Grappe — À propos</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+  <style>
+    :root{
+      --brand-yellow:#ffc107;
+      --brand-dark:#212529;
+    }
+
+    body{
+      font-family: Arial, sans-serif;
+      background-color:#ffffff;
+      color:#212529;
+    }
+
+    .navbar-brand img{ height:70px; }
+
+    .section-title{
+      font-weight:700;
+      margin-bottom:1rem;
+    }
+
+    .section-eyebrow{
+      text-transform:uppercase;
+      font-size:.75rem;
+      letter-spacing:.16em;
+      color:var(--brand-yellow);
+      margin-bottom:.3rem;
+    }
+
+    /* ===== HERO AVEC SLIDER ===== */
+    .about-hero{
+      position:relative;
+      height:55vh;
+      min-height:320px;
+      overflow:hidden;
+    }
+    .about-hero .carousel,
+    .about-hero .carousel-inner,
+    .about-hero .carousel-item,
+    .about-hero .about-hero-img{
+      height:100%;
+    }
+    .about-hero .about-hero-img{
+      object-fit:cover;
+      filter:brightness(.55);
+      transform:scale(1.03);
+    }
+    .about-hero-overlay{
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      color:#fff;
+      padding:0 1.5rem;
+      background:linear-gradient(to bottom, rgba(0,0,0,.4), rgba(0,0,0,.75));
+      animation: fadeDown .9s ease-out forwards;
+    }
+    .about-hero h1{
+      font-weight:700;
+      margin-bottom:.7rem;
+    }
+    .about-hero p{
+      max-width:640px;
+      margin:0 auto;
+      color:rgba(255,255,255,.78);
+    }
+
+    /* ===== ANIMATIONS GLOBALES ===== */
+    @keyframes fadeDown{
+      from{ opacity:0; transform:translateY(-20px); }
+      to{ opacity:1; transform:translateY(0); }
+    }
+
+    .reveal{
+      opacity:0;
+      transform:translateY(40px);
+      transition:opacity .6s ease-out, transform .6s ease-out;
+    }
+    .reveal.show{
+      opacity:1;
+      transform:translateY(0);
+    }
+    .reveal-delay-1{ transition-delay:.1s; }
+    .reveal-delay-2{ transition-delay:.2s; }
+    .reveal-delay-3{ transition-delay:.3s; }
+
+    .about-highlight{
+      border-left:3px solid var(--brand-yellow);
+      padding-left:1rem;
+      margin-top:1rem;
+      font-style:italic;
+      color:#555;
+      font-size:.95rem;
+    }
+
+    /* ===== CARTES ÉQUIPE ===== */
+    .team-card{
+      border:1px solid #e9ecef;
+      border-radius:12px;
+      padding:20px;
+      transition:.25s;
+      background:#ffffff;
+    }
+    .team-card img{
+      transition:.25s;
+    }
+    .team-card:hover{
+      box-shadow:0 14px 32px rgba(0,0,0,.12);
+      transform: translateY(-4px);
+    }
+    .team-card:hover img{
+      transform:scale(1.04);
+    }
+
+    /* ===== CARTES ENGAGEMENTS ===== */
+    .commit-card{
+      border-radius:12px;
+      border:1px solid #e9ecef;
+      background:#ffffff;
+      padding:1.25rem 1.1rem;
+      height:100%;
+      display:flex;
+      flex-direction:column;
+      gap:.4rem;
+      transition:.25s;
+    }
+    .commit-card:hover{
+      box-shadow:0 14px 32px rgba(0,0,0,.08);
+      transform:translateY(-3px);
+    }
+    .commit-icon{
+      width:32px;
+      height:32px;
+      border-radius:50%;
+      background:rgba(0,0,0,0.03);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:1.1rem;
+      color:var(--brand-dark);
+    }
+    .commit-title{
+      font-size:.9rem;
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      font-weight:600;
+    }
+    .commit-text{
+      font-size:.88rem;
+      color:#6c757d;
+    }
+
+    /* Badge Bonjour {user} (si utilisé ailleurs) */
+    .greet-badge{
+      background: var(--brand-yellow);
+      color:#111;
+      font-weight:700;
+      padding:2px 10px;
+      border-radius:999px;
+      display:inline-block;
+      line-height:1.2;
+    }
+    .nav-link .greet-badge{ margin-left:.35rem; }
+  </style>
+</head>
+
+<body class="bg-white">
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
+        <img src="{% static 'img/logo-header.png' %}" alt="Logo La Grappe" class="me-2">
+        <span class="fw-bold text-white">La Grappe</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+          <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Accueil</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO AVEC SLIDER EN FOND -->
+  <header class="about-hero">
+    <div id="aboutCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
+      <div class="carousel-inner">
+        <div class="carousel-item active">
+          <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=1600&auto=format&fit=crop" class="d-block w-100 about-hero-img" alt="Burger">
+        </div>
+        <div class="carousel-item">
+          <img src="https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=1600&auto=format&fit=crop" class="d-block w-100 about-hero-img" alt="Pizza">
+        </div>
+        <div class="carousel-item">
+          <img src="https://images.unsplash.com/photo-1526318472351-c75fcf070305?q=80&w=1600&auto=format&fit=crop" class="d-block w-100 about-hero-img" alt="Table">
+        </div>
+      </div>
+    </div>
+
+    <div class="about-hero-overlay">
+      <div>
+        <div class="section-eyebrow text-warning">Notre philosophie</div>
+        <h1 class="fw-bold mb-2">À propos de La Grappe</h1>
+        <p>
+          Un projet de restauration né à Kinshasa, entre saveurs locales,
+          modernité et responsabilité dans la gestion des ressources.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- HISTOIRE / PHILOSOPHIE -->
+  <section class="container py-5">
+    <div class="row g-4 align-items-start reveal">
+      <div class="col-lg-7">
+        <h2 class="section-title">Notre histoire</h2>
+        <p>
+          Fondée en 2025 à Kinshasa, <strong>La Grappe</strong> est née d’une passion pour la cuisine
+          congolaise et d’une envie simple&nbsp;: offrir un lieu où l’on mange bien, rapidement,
+          sans renoncer à la qualité ni à l’accueil chaleureux.
+        </p>
+        <p>
+          Nous combinons les recettes d’ici avec des méthodes modernes de préparation,
+          de gestion et de service, pour que chaque visite reste fluide et agréable,
+          sur place comme en livraison.
+        </p>
+        <div class="about-highlight">
+          «&nbsp;La Grappe veut rester un restaurant simple à fréquenter,
+          mais exigeant sur ce qu’il sert et sur la façon dont il le fait.&nbsp;»
+        </div>
+      </div>
+
+      <div class="col-lg-5 reveal reveal-delay-1">
+        <div class="section-eyebrow">En bref</div>
+        <h3 class="h5 mb-3">Ce qui nous définit</h3>
+        <ul class="list-unstyled mb-0">
+          <li class="mb-2">
+            <i class="bi bi-check2-circle text-success me-2"></i>
+            Une cuisine inspirée des produits locaux.
+          </li>
+          <li class="mb-2">
+            <i class="bi bi-check2-circle text-success me-2"></i>
+            Un service pensé pour être rapide et clair.
+          </li>
+          <li class="mb-2">
+            <i class="bi bi-check2-circle text-success me-2"></i>
+            Une attention particulière à la gestion des ressources.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENGAGEMENTS / VALEURS -->
+  <section class="bg-light py-5">
+    <div class="container">
+      <div class="section-eyebrow">Nos engagements</div>
+      <h2 class="section-title mb-4">Notre façon de travailler au quotidien</h2>
+
+      <div class="row g-4">
+        <div class="col-md-4 reveal reveal-delay-1">
+          <div class="commit-card">
+            <div class="commit-icon">
+              <i class="bi bi-heart-fill text-danger"></i>
+            </div>
+            <div class="commit-title">Passion</div>
+            <p class="commit-text">
+              Nous cuisinons avec envie, en respectant les recettes et les produits,
+              pour que chaque assiette donne envie de revenir.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-4 reveal reveal-delay-2">
+          <div class="commit-card">
+            <div class="commit-icon">
+              <i class="bi bi-geo-alt-fill text-warning"></i>
+            </div>
+            <div class="commit-title">Proximité</div>
+            <p class="commit-text">
+              Être proches de nos clients, à l’écoute de leurs besoins,
+              et travailler autant que possible avec des fournisseurs locaux.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-4 reveal reveal-delay-3">
+          <div class="commit-card">
+            <div class="commit-icon">
+              <i class="bi bi-shield-check text-success"></i>
+            </div>
+            <div qui class="commit-title">Qualité</div>
+            <p class="commit-text">
+              Choisir des ingrédients frais, respecter l’hygiène
+              et garder un niveau constant de qualité, même en période de rush.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EQUIPE -->
+  <section class="container py-5">
+    <div class="reveal">
+      <h2 class="section-title">Notre équipe</h2>
+      <div class="row g-3">
+        <div class="col-md-4 reveal reveal-delay-1">
+          <div class="team-card text-center">
+            <img src="https://via.placeholder.com/120" class="rounded-circle mb-3" alt="Fondateur">
+            <h6 class="fw-bold mb-0">Muamba Andric</h6>
+            <small class="text-muted">Fondateur &amp; CEO</small>
+          </div>
+        </div>
+
+        <div class="col-md-4 reveal reveal-delay-2">
+          <div class="team-card text-center">
+            <img src="https://via.placeholder.com/120" class="rounded-circle mb-3" alt="Manager">
+            <h6 class="fw-bold mb-0">Manyong Donatienne</h6>
+            <small class="text-muted">Manager</small>
+          </div>
+        </div>
+
+        <div class="col-md-4 reveal reveal-delay-3">
+          <div class="team-card text-center">
+            <img src="https://via.placeholder.com/120" class="rounded-circle mb-3" alt="Responsable Marketing">
+            <h6 class="fw-bold mb-0">Musalu J.</h6>
+            <small class="text-muted">Responsable Marketing</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-dark text-white">
+    <div class="container py-4">
+      <p class="text-center text-white-50 mb-0">&copy; 2025 La Grappe — Tous droits réservés</p>
+    </div>
+  </footer>
+
+  <!-- SCRIPTS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // Animation au scroll sur les éléments .reveal
+    document.addEventListener('DOMContentLoaded', function () {
+      const observer = new IntersectionObserver(function(entries){
+        entries.forEach(entry => {
+          if (entry.isIntersecting){
+            entry.target.classList.add('show');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold:0.15 });
+
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    });
+  </script>
+</body>
+</html>

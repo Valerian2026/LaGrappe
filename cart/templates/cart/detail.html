@@ -1,0 +1,226 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>La Grappe — Mon Panier</title>
+
+  <!-- Bootstrap + Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="{% static 'cart/css/detail.css' %}">
+</head>
+<body class="bg-white">
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
+        <img src="{% static 'img/logo-header.png' %}" alt="Logo La Grappe" class="me-2">
+        <span class="fw-bold text-white">La Grappe</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+          <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Acceuil</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HEADER -->
+  <header class="bg-dark text-white py-5">
+    <div class="container text-center">
+      <h1 class="fw-bold">🛒 Mon Panier</h1>
+      <p class="text-white-50 mb-0">Gérez vos articles et passez au paiement en toute simplicité</p>
+    </div>
+  </header>
+
+  <!-- CONTENU -->
+  <main class="container py-5">
+    {% if messages %}
+      <div class="mb-3">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} mb-2">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="row g-4">
+      <!-- Colonne gauche : Table du panier (100% Python, pas de JS) -->
+      <div class="col-lg-8">
+        <h2 class="section-title">Votre sélection</h2>
+        <div class="soft-card">
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead>
+                <tr>
+                  <th>Produit</th>
+                  <th class="text-center">Prix</th>
+                  <th class="text-center">Quantité</th>
+                  <th class="text-end">Sous-total</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% if items %}
+                  {% for line in items %}
+                    <tr>
+                      <td>
+                        <div class="d-flex align-items-center gap-2">
+                          {% if line.product.image %}
+                            <img src="{{ line.product.image.url }}" alt="" width="56" height="56" class="rounded">
+                          {% endif %}
+                          <div>
+                            <div class="fw-semibold">{{ line.product.name|default:line.product }}</div>
+                            {% if line.product.desc %}
+                              <div class="text-muted small">{{ line.product.desc|truncatechars:80 }}</div>
+                            {% endif %}
+                          </div>
+                        </div>
+                      </td>
+
+                      <td class="text-center">{{ line.unit_price }}&nbsp;$</td>
+
+                      <td class="text-center" style="min-width: 160px;">
+                        <form action="{% url 'cart:update' %}" method="post" class="d-inline-flex align-items-center gap-2">
+                          {% csrf_token %}
+                          <input type="hidden" name="product_id" value="{{ line.product_id }}">
+                          <input type="number" name="qty" value="{{ line.qty }}" min="0" max="999"
+                                 class="form-control form-control-sm" style="width: 100px;">
+                          <button class="btn btn-sm btn-outline-primary" type="submit">Mettre à jour</button>
+                        </form>
+                      </td>
+
+                      <td class="text-end fw-semibold">{{ line.line_total }}&nbsp;$</td>
+
+                      <td class="text-end">
+                        <form action="{% url 'cart:remove' %}" method="post">
+                          {% csrf_token %}
+                          <input type="hidden" name="product_id" value="{{ line.product_id }}">
+                          <button class="btn btn-sm btn-outline-danger" type="submit" title="Supprimer">
+                            <i class="bi bi-trash"></i>
+                          </button>
+                        </form>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr>
+                    <td colspan="5" class="text-center text-muted py-4">Votre panier est vide.</td>
+                  </tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 mt-2">
+            <a href="{% url 'menu:menu' %}" class="btn btn-outline-secondary">← Continuer mes achats</a>
+            <form action="{% url 'cart:clear' %}" method="post">
+              {% csrf_token %}
+              <button class="btn btn-outline-secondary" type="submit">Vider le panier</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Colonne droite : Récapitulatif / Paiement -->
+      <div class="col-lg-4">
+        <h2 class="section-title">Récapitulatif</h2>
+        <div class="soft-card">
+          <div class="summary-line d-flex justify-content-between align-items-center">
+            <span class="label">Total</span>
+            <span class="summary-total">{{ total }}&nbsp;$</span>
+          </div>
+
+          <hr>
+
+          <!-- CHANGEMENT : notice neutre -->
+          <p class="text-muted small mb-3">
+            Choisissez votre mode de paiement. Le total est revérifié côté serveur au moment du règlement.
+          </p>
+
+          <!-- CHANGEMENT : paiement unifié (Cash & Flexpay pour tous) -->
+          <form action="{% url 'cart:checkout' %}" method="post" class="needs-validation" novalidate>
+            {% csrf_token %}
+            {% with pm=checkout_form.payment_method.value %}
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Mode de paiement</label>
+              <div class="list-group">
+                <label class="list-group-item d-flex align-items-start gap-3">
+                  <input class="form-check-input mt-1" type="radio" name="payment_method" value="cash"
+                         {% if pm == 'cash' %}checked{% endif %}{% if not pm %}{% endif %}>
+                  <div>
+                    <div class="fw-semibold">Cash (règlement à la caisse)</div>
+                    <small class="text-muted">Le caissier enregistre le paiement et valide la commande.</small>
+                  </div>
+                </label>
+                <label class="list-group-item d-flex align-items-start gap-3">
+                  <input class="form-check-input mt-1" type="radio" name="payment_method" value="flexpay"
+                         {% if pm == 'flexpay' or not pm %}checked{% endif %}>
+                  <div class="w-100">
+                    <div class="fw-semibold">Flexpay (Mobile Money)</div>
+                    <small class="text-muted d-block mb-2">Un OTP sera demandé par l’opérateur.</small>
+
+                    <!-- CHANGEMENT : champ msisdn toujours présent (pris en compte seulement pour Flexpay) -->
+                    {% if checkout_form.msisdn %}
+                      {{ checkout_form.msisdn }}
+                    {% else %}
+                      <div class="row g-2">
+                        <div class="col-12">
+                          <label for="id_msisdn" class="form-label small">Numéro Mobile Money (ex. 099xxxxxxx)</label>
+                          <input type="tel" name="msisdn" id="id_msisdn" class="form-control"
+                                 value="{{ request.POST.msisdn|default:'' }}"
+                                 placeholder="Entrez votre numéro Mobile Money">
+                          <div class="form-text">Requis uniquement si vous choisissez Flexpay.</div>
+                        </div>
+                      </div>
+                    {% endif %}
+                  </div>
+                </label>
+              </div>
+            </div>
+            {% endwith %}
+
+            <button class="btn btn-dark w-100" type="submit">Passer la commande</button>
+          </form>
+
+          <!-- Accordéon d’info -->
+          <div class="accordion mt-3" id="acc-fp">
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="h-fp">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#c-fp" aria-expanded="false" aria-controls="c-fp">
+                  Voir les modalités
+                </button>
+              </h2>
+              <div id="c-fp" class="accordion-collapse collapse" aria-labelledby="h-fp" data-bs-parent="#acc-fp">
+                <div class="accordion-body small text-muted">
+                  <ul class="mb-0">
+                    <li>Cash : le caissier valide le paiement et la commande est confirmée.</li>
+                    <li>Flexpay : indiquez un numéro Mobile Money valide; la commande est confirmée après succès du paiement.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-dark text-white">
+    <div class="container py-4">
+      <p class="text-center text-white-50 mb-0">&copy; 2025 La Grappe — Tous droits réservés</p>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
