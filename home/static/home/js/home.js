@@ -14,12 +14,7 @@ const PROMOS = [
   { pid:'poulet-braise', label:'-10%', old:13,  new:12 }
 ];
 
-const NEWS = [
-  /*{ title:'Ouverture du nouveau point de retrait', img:'https://images.unsplash.com/photo-1556741533-411cf82e4e2d?q=80&w=1200&auto=format&fit=crop', date:'09/2025', text:'Un nouveau point de retrait ouvre ses portes à Gombe pour vous servir plus vite.' },
-  { title:'Nouvelle recette de burger 100% local', img:'https://images.unsplash.com/photo-1550317138-10000687a72b?q=80&w=1200&auto=format&fit=crop', date:'08/2025', text:'Découvrez notre burger maison revisité avec des produits locaux.' },
-  { title:'Livraison élargie', img:'https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=1200&auto=format&fit=crop', date:'08/2025', text:'Nous livrons désormais dans de nouveaux quartiers de Kinshasa.' }
-  */
-  ];
+
 
 /* ====== Panier ====== */
 const fmt = new Intl.NumberFormat('fr-FR', { style:'currency', currency:'USD', maximumFractionDigits:0 });
@@ -74,106 +69,7 @@ function removeFromCart(id){
   delete cart[id]; saveCart(); renderMiniCart();
 }
 
-/* ====== Rendus ====== */
-/* 
-function renderProducts(){
-  const wrap = document.getElementById('product-list');
-  if (!wrap) return;
-  wrap.innerHTML = '';
-  PRODUCTS.forEach(p=>{
-    const col = document.createElement('div');
-    col.className = 'col-md-6 col-xl-4';
-    const promo = getPromo(p.id);
-    const priceHtml = promo
-      ? `<div class="d-flex align-items-center gap-2">
-           <span class="text-decoration-line-through text-muted">${fmt.format(promo.old)}</span>
-           <span class="badge text-bg-warning text-dark fw-bold">${fmt.format(promo.new)}</span>
-         </div>`
-      : `<span class="badge text-bg-light">${fmt.format(p.price)}</span>`;
 
-    col.innerHTML = `
-      <div class="product-card h-100 d-flex flex-column">
-        <img src="${p.img}" class="img-fluid mb-3 rounded" alt="${p.name}">
-        <div class="d-flex justify-content-between align-items-center mb-1">
-          <h5 class="mb-0">${p.name}</h5>
-          ${priceHtml}
-        </div>
-        <p class="text-muted small mb-3">${p.desc}</p>
-        <div class="mt-auto">
-          <button class="btn btn-warning text-dark fw-bold w-100" data-add="${p.id}">
-            <i class="bi bi-bag-plus me-1"></i> Ajouter au panier
-          </button>
-        </div>
-      </div>`;
-    wrap.appendChild(col);
-  });
-
-  // Délégation d'événements pour les boutons "Ajouter"
-  wrap.addEventListener('click', (e)=>{
-    const btn = e.target.closest('[data-add]');
-    if(btn){ addToCart(btn.getAttribute('data-add'), 1); }
-  }, { once:true }); // attaché une fois après rendu
-}
-  */
-/*
-function renderPromos(){
-  const wrap = document.getElementById('promo-list');
-  if (!wrap) return;
-  wrap.innerHTML = '';
-  PROMOS.forEach(pr=>{
-    const p = PRODUCTS.find(x=>x.id===pr.pid);
-    if(!p) return;
-    const col = document.createElement('div');
-    col.className = 'col-md-6 col-xl-4';
-    col.innerHTML = `
-      <div class="product-card h-100 d-flex flex-column position-relative">
-        <span class="badge promo-badge position-absolute top-0 start-0 m-2">${pr.label}</span>
-        <img src="${p.img}" class="img-fluid mb-3 rounded" alt="${p.name}">
-        <h5 class="mb-1">${p.name}</h5>
-        <p class="text-muted small mb-2">${p.desc}</p>
-        <div class="d-flex align-items-center gap-2 mb-3">
-          <span class="text-decoration-line-through text-muted">${fmt.format(pr.old)}</span>
-          <span class="fw-bold">${fmt.format(pr.new)}</span>
-        </div>
-        <div class="mt-auto">
-          <button class="btn btn-dark w-100" data-add="${p.id}">
-            <i class="bi bi-cart-plus me-1"></i> J’en profite
-          </button>
-        </div>
-      </div>`;
-    wrap.appendChild(col);
-  });
-
-  wrap.addEventListener('click', (e)=>{
-    const btn = e.target.closest('[data-add]');
-    if(btn){ addToCart(btn.getAttribute('data-add'), 1); }
-  }, { once:true });
-}
-*/
-/* 
-function renderNews(){
-  const wrap = document.getElementById('news-list');
-  if (!wrap) return;
-  wrap.innerHTML = '';
-  NEWS.forEach(n=>{
-    const col = document.createElement('div');
-    col.className = 'col-md-6 col-xl-4';
-    col.innerHTML = `
-      <div class="card h-100 news-card">
-        <img src="${n.img}" class="card-img-top" alt="${n.title}">
-        <div class="card-body d-flex flex-column">
-          <div class="d-flex justify-content-between align-items-center mb-1">
-            <h5 class="card-title mb-0">${n.title}</h5>
-            <span class="badge text-bg-light">${n.date}</span>
-          </div>
-          <p class="card-text text-muted small mb-3">${n.text}</p>
-          <a href="#" class="btn btn-outline-dark mt-auto btn-sm">Lire</a>
-        </div>
-      </div>`;
-    wrap.appendChild(col);
-  });
-}
-*/
 /* ====== Mini-panier avec - / + / supprimer ====== */
 function renderMiniCart(){
   const list = document.getElementById('cart-items');
@@ -256,4 +152,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   tickCountdown();
   setInterval(tickCountdown, 1000);
 });
+
+
+
 

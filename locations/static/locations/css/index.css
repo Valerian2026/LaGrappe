@@ -1,0 +1,35 @@
+    :root{ --brand-yellow:#ffc107; --brand-dark:#212529; }
+    body{ font-family: Arial, sans-serif; background-color:#ffffff; color:#212529; }
+    .navbar-brand img{ height:70px; }
+
+    .map-wrap{ height: 520px; border:1px solid #e9ecef; border-radius:12px; overflow: hidden; }
+    #map{ height: 100%; width: 100%; }
+
+    .loc-card{ border:1px solid #e9ecef; border-radius:12px; padding:14px; transition:.2s; background:#ffffff; }
+    .loc-card:hover{ box-shadow:0 8px 24px rgba(0,0,0,.08); transform: translateY(-1px); }
+
+    .search-input{ border-radius: 10px; }
+    .badge-open{ background:var(--brand-yellow); color:#111; font-weight:700; }
+
+    .leaflet-popup-content { margin:8px 12px; }
+    .leaflet-control a { text-decoration: none; }
+
+    .greet-badge{ background: var(--brand-yellow); color:#111; font-weight:700; padding:2px 10px; border-radius:999px; display:inline-block; line-height:1.2; }
+    .nav-link .greet-badge{ margin-left:.35rem; }
+
+    /* Slider pleine largeur au-dessus de la carte + liste */
+    .slider-wrap{
+      border-radius:12px;
+      overflow:hidden;
+      border:1px solid #e9ecef;
+    }
+    .slider-wrap .carousel-item img{
+      height:260px;
+      width:100%;
+      object-fit:cover;
+    }
+    .slider-caption-bg{
+      background:rgba(0,0,0,.45);
+      border-radius:8px;
+      padding:.5rem .75rem;
+    }

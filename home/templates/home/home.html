@@ -13,156 +13,127 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <!-- Bootstrap Icons (panier, promos, etc.) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-  <link rel="stylesheet" href="{% static 'css/home.css' %}">
+  <link rel="stylesheet" href="{% static 'home/css/home.css' %}">
+  <!-- Leaflet -->
+   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer ></script>
+
 
   <style>
-    /* ===== NAVBAR PREMIUM STYLE (SAXON-LIKE) ===== */
+    
+</style>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
 
-    .navbar .account-wrapper {
-      position: relative;
-      margin-right: 3rem !important;     /* espace entre chaque rubrique */
+    const mapContainer = document.getElementById('home-map');
+    if (!mapContainer) return;
+
+    // 📍 Coordonnées UNIKIN
+    const UNIKIN_LAT = -4.441931;
+    const UNIKIN_LNG = 15.266293;
+
+    // Initialisation de la carte centrée sur l’UNIKIN
+    const map = L.map('home-map').setView([UNIKIN_LAT, UNIKIN_LNG], 13);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+
+    const bounds = [];
+
+    // 🎯 Marker spécial UNIKIN (cible principale)
+    const unikinMarker = L.marker([UNIKIN_LAT, UNIKIN_LNG], {
+      title: "Université de Kinshasa"
+    }).addTo(map);
+
+    unikinMarker.bindPopup(`
+      <strong>Université de Kinshasa (UNIKIN)</strong><br>
+      Mont-Amba, Kinshasa
+    `);
+
+    bounds.push([UNIKIN_LAT, UNIKIN_LNG]);
+
+    // 📍 Points de vente depuis l’app locations
+    {% for loc in locations %}
+      {% if loc.latitude and loc.longitude %}
+        const lat = {{ loc.latitude|floatformat:6 }};
+        const lng = {{ loc.longitude|floatformat:6 }};
+
+        const marker = L.marker([lat, lng]).addTo(map);
+
+        marker.bindPopup(`
+          <strong>{{ loc.name|escapejs }}</strong><br>
+          {% if loc.address %}{{ loc.address|escapejs }}{% endif %}
+          {% if loc.city %}<br><em>{{ loc.city|escapejs }}</em>{% endif %}
+        `);
+
+        bounds.push([lat, lng]);
+      {% endif %}
+    {% endfor %}
+
+    // 🔍 Zoom automatique pour inclure UNIKIN + points de vente
+    if (bounds.length > 1) {
+      map.fitBounds(bounds, { padding: [40, 40] });
     }
 
-    .navbar .account-toggle {
-      text-transform: uppercase;
-      letter-spacing: 0.18em;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: #ffffff;
-      position: relative;
-      padding-right: 0.8rem;
-    }
+  });
 
-    /* Soulignement doré sous le lien */
-    .navbar .account-toggle::after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      bottom: -4px;
-      width: 0;
-      height: 2px;
-      background: #d9b26f;
-      transform: translateX(-50%);
-      transition: width 0.22s ease-out;
-    }
 
-    .navbar .account-toggle:hover::after,
-    .navbar .account-toggle[aria-expanded="true"]::after {
-      width: 70%;
-    }
 
-    /* Dropdown effet verre */
-    .navbar .dropdown-menu.account-dropdown {
-      --glass-bg: rgba(10, 10, 10, 0.85);
-      --glass-border: rgba(255, 255, 255, 0.25);
+    // 📍 Points de vente depuis l’app locations
+      document.addEventListener('DOMContentLoaded', function () {
+      const toggles = document.querySelectorAll('.nav-link.dropdown-toggle');
 
-      background: var(--glass-bg) !important;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      toggles.forEach(function (toggle) {
+        toggle.addEventListener('shown.bs.dropdown', function () {
+          const menu = this.parentElement.querySelector('.account-dropdown');
+          if (!menu) return;
+          menu.classList.add('pulse-open');
+          setTimeout(() => menu.classList.remove('pulse-open'), 180);
+        });
+      });
+    });
 
-      border: 1px solid var(--glass-border) !important;
-      border-radius: 0.4rem;
-      padding: 0.35rem 0;
-      min-width: 190px;
 
-      left: 50%;
-      transform: translateX(-50%) translateY(8px);
-      transform-origin: top center;
 
-      opacity: 0;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
-      transition:
-        opacity 0.18s ease-out,
-        transform 0.18s ease-out,
-        box-shadow 0.18s ease-out;
-    }
+    document.addEventListener('DOMContentLoaded', function () {
+      /* ===== Apparition au scroll (sections) ===== */
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(ent => {
+          if (ent.isIntersecting) {
+            ent.target.classList.add('show');
+            observer.unobserve(ent.target);
+          }
+        });
+      }, { threshold: 0.14 });
 
-    /* Flèche au-dessus du menu */
-    .navbar .dropdown-menu.account-dropdown::before {
-      content: "";
-      position: absolute;
-      top: -7px;
-      left: 50%;
-      transform: translateX(-50%);
-      border-width: 0 7px 7px 7px;
-      border-style: solid;
-      border-color: transparent transparent var(--glass-bg) transparent;
-    }
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-    /* Affichage quand le menu est ouvert */
-    .navbar .dropdown-menu.account-dropdown.show {
-      display: block;
-      opacity: 0.9;
-      transform: translateX(-50%) translateY(0);
-    }
+      /* ===== Animation des captions du hero à chaque slide ===== */
+      const heroCarousel = document.getElementById('heroCarousel');
+      if (heroCarousel) {
+        const animateCaption = () => {
+          const activeCaption = heroCarousel.querySelector('.carousel-item.active .hero-caption');
+          heroCarousel.querySelectorAll('.hero-caption').forEach(c => c.classList.remove('animate'));
+          if (activeCaption) {
+            void activeCaption.offsetWidth; // force reflow
+            activeCaption.classList.add('animate');
+          }
+        };
+        heroCarousel.addEventListener('slid.bs.carousel', animateCaption);
+        animateCaption();
+      }
+    });
 
-    /* Items du dropdown */
-    .navbar .dropdown-menu.account-dropdown .account-item {
-      color: #ffffff !important;
-      background-color: transparent !important;
-      font-weight: 500;
-      font-size: 0.85rem;
-      padding: 0.45rem 1.1rem;
-    }
+    /* ===== Parallaxe simple sur l'image active du hero ===== */
+    window.addEventListener('scroll', function () {
+      const activeImg = document.querySelector('#heroCarousel .carousel-item.active .hero-parallax');
+      if (!activeImg) return;
+      const offset = window.scrollY * 0.12;
+      activeImg.style.transform = 'translateY(' + offset + 'px) scale(1.15)';
+    });
+</script>
 
-    .navbar .dropdown-menu.account-dropdown .account-item:hover,
-    .navbar .dropdown-menu.account-dropdown .account-item:focus {
-      background-color: rgba(255, 255, 255, 0.05) !important;
-    }
-
-    .navbar .dropdown-menu.account-dropdown form {
-      margin: 0;
-    }
-
-    .navbar .dropdown-menu.account-dropdown form button {
-      width: 100%;
-      text-align: left;
-      border: none;
-      background: transparent;
-    }
-
-    /* ======================= ANIMATIONS GLOBAL HOME ======================= */
-
-    /* Apparition au scroll */
-    .reveal {
-      opacity: 0;
-      transform: translateY(35px);
-      transition: opacity .7s ease-out, transform .7s ease-out;
-    }
-    .reveal.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    .reveal.delay-1 { transition-delay: .15s; }
-    .reveal.delay-2 { transition-delay: .30s; }
-    .reveal.delay-3 { transition-delay: .45s; }
-
-    /* Boutons animés */
-    .btn-animated {
-      transition: transform .25s ease, box-shadow .25s ease;
-    }
-    .btn-animated:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 18px rgba(0,0,0,.25);
-    }
-
-    /* Caption du hero animée (par JS) */
-    .hero-caption {
-      opacity: 0;
-      transform: translateY(25px);
-      transition: opacity .7s ease, transform .7s ease;
-    }
-    .hero-caption.animate {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* Parallaxe léger sur l’image active du hero */
-    .hero-parallax {
-      transform: scale(1.15);
-      transition: transform .3s linear;
-    }
-  </style>
 </head>
 
 <body class="bg-white">
@@ -229,12 +200,12 @@
             </a>
             <ul class="dropdown-menu account-dropdown mt-0" aria-labelledby="restaurantMenu">
               <li>
-                <a class="dropdown-item account-item" href="#">
+                <a class="dropdown-item account-item" href="{% url 'home' %}#actualites">
                   Nouveautés
                 </a>
               </li>
               <li>
-                <a class="dropdown-item account-item" href="#">
+                <a class="dropdown-item account-item" href="{% url 'home' %}#promotions">
                   Promotions
                 </a>
               </li>
@@ -319,26 +290,27 @@
   </nav>
 
   <!-- ============== HERO / CARROUSEL ============== -->
-  <section class="position-relative">
+<section class="position-relative">
     <div id="heroCarousel" class="carousel slide" data-bs-ride="carousel">
       <div class="carousel-inner">
-<!-- Slide 1 -->
-<div class="carousel-item active">
-  <img src="{% static 'home/img/slider/Slider1.jpg' %}" 
-       class="d-block w-100 hero-parallax" alt="Pizza">
-  <div class="hero-overlay position-absolute top-0 start-0 w-100 h-100"></div>
-  <div class="carousel-caption text-start hero-caption">
-    <h1 class="fw-bold">Commandez vos plats préférés</h1>
-    <p>Pizza Royale, Burger Maison, Poulet braisé et plus encore.</p>
-    <a href="{% url 'menu:menu' %}" class="btn btn-warning btn-lg text-dark fw-bold btn-animated">
+        <!-- Slide 1 -->
+        <div class="carousel-item active ">
+          <img src="{% static 'home/img/slider/Header/Slider1.png' %}" 
+            class="d-block w-100  hero-parallax" alt="Pizza">
+            <div class="hero-overlay position-absolute top-0 start-0 w-100 h-100"></div>
+              <div class="carousel-caption text-start hero-caption">
+                <h1 class="fw-bold">Commandez vos plats préférés</h1>
+                <p>Pizza Royale, Burger Maison, Poulet braisé et plus encore.</p>
+                <a href="{% url 'menu:menu' %}" class="btn btn-warning btn-lg text-dark fw-bold btn-animated">
       Voir le menu
-    </a>
-  </div>
-</div>
+                </a>
+              </div>
+            </div>
+
 
         <!-- Slide 2 -->
         <div class="carousel-item">
-          <img src="{% static 'home/img/slider/Slider2.jpg' %}" 
+          <img src="{% static 'home/img/slider/Header/Slider2.png' %}" 
                class="d-block w-100 hero-parallax" alt="Promo">
           <div class="hero-overlay position-absolute top-0 start-0 w-100 h-100"></div>
           <div class="carousel-caption text-start hero-caption">
@@ -349,9 +321,10 @@
             </a>
           </div>
         </div>
+        
         <!-- Slide 3 -->
         <div class="carousel-item">
-          <img src="{% static 'home/img/slider/Slider3.jpg' %}" 
+          <img src="{% static 'home/img/slider/Header/Slider3.png' %}" 
                class="d-block w-100 hero-parallax" alt="Actus">
           <div class="hero-overlay position-absolute top-0 start-0 w-100 h-100"></div>
           <div class="carousel-caption text-start hero-caption">
@@ -363,6 +336,8 @@
           </div>
         </div>
       </div>
+
+      
 
 
       
@@ -377,44 +352,181 @@
     </div>
   </section>
 
-  <!-- ============== PROMOTIONS ============== -->
-  <section id="promotions" class="container py-5 reveal delay-1">
-    <div class="d-flex align-items-center justify-content-between mb-3">
-      <h2 class="mb-0">Plats Spéciaux</h2>
-      <div class="small text-muted">
-        Se termine dans <span id="promo-countdown" class="countdown">--:--:--</span>
-      </div>
-    </div>
-    <div class="row g-3" id="promo-list">{% promo_cards 6 %}</div>
-  </section>
+<!-- ============== PROMOTIONS ============== -->
+<section id="promotions" class="container py-5 reveal delay-1">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h2 class="mb-0">Plats locaux à un prix plus qu'abordable </h2>
+    <!--<div class="small text-muted">
+      Se termine dans <span id="promo-countdown" class="countdown">--:--:--</span>
+    </div>-->
+  </div>
 
-  <!-- ============== PRODUITS POPULAIRES ============== -->
-  <section id="produits" class="container py-5 reveal delay-2">
-    <div class="row">
-      <div class="col-lg-8">
-        <div class="d-flex align-items-center justify-content-between mb-3">
-          <h2 class="mb-0">Produits populaires</h2>
-          <a href="{% url 'menu:menu' %}" class="btn btn-outline-secondary btn-sm btn-animated">
-            Voir tous les produits
-          </a>
-        </div>
-        <div class="row g-3" id="product-list">{% product_cards 8 %}</div>
+  <!-- Bloc info noir & jaune avec icône -->
+  <div class="promo-info d-flex align-items-start mb-3">
+    <i class="bi bi-tags-fill text-warning fs-5 me-2"></i>
+    <p class="text-muted mb-0">
+      Découvrez notre sélection de <strong>plats à prix promotionnels</strong>,
+      composée de spécialités locales appréciées pour leurs saveurs authentiques.
+      Ces plats mettent en valeur la cuisine congolaise tout en offrant
+      un excellent rapport qualité–prix.
+    </p>
+  </div>
+
+  <!-- Paragraphe orienté “prix promotionnel + cuisine locale” -->
+  <p class="text-muted mb-4">
+    Nos plats en promotion sont préparés à partir d’ingrédients frais
+    issus de producteurs locaux. Cette sélection permet de savourer
+    des recettes traditionnelles et revisitées à un tarif avantageux,
+    tout en conservant la qualité qui fait la réputation de La Grappe.
+  </p>
+
+  <div class="row g-3" id="promo-list">
+    {% promo_cards 6 %}
+  </div>
+</section>
+
+
+
+
+<!-- ============== PRODUITS POPULAIRES ============== -->
+<section id="produits" class="container py-5 reveal delay-2">
+  <div class="row">
+    <div class="col-lg-8">
+
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="mb-0">Produits populaires</h2>
+        <a href="{% url 'menu:menu' %}" class="btn btn-outline-secondary btn-sm btn-animated">
+          Voir tous les produits
+        </a>
       </div>
+
+      <!-- 🟡 Commentaire style Noir & Jaune -->
+      <div class="promo-info d-flex align-items-start mb-3">
+        <i class="bi bi-info-circle text-warning fs-5 me-2"></i>
+        <p class="text-muted mb-0">
+          Découvrez les plats les plus appréciés par nos clients, issus de la cuisine
+          locale et préparés selon nos traditions culinaires. Chaque recette met en avant
+          le savoir-faire congolais et les saveurs authentiques que nous aimons partager.
+        </p>
+      </div>
+
+      <!-- 🥘 Paragraphe qualité & fraîcheur (version locale) -->
+      <p class="text-muted mb-4">
+        Nos produits populaires reflètent les goûts du terroir et la fraîcheur de nos ingrédients,
+        soigneusement sélectionnés auprès de producteurs locaux. Qu'il s'agisse de recettes
+        traditionnelles ou revisitées, chaque plat raconte une histoire culinaire que nos clients
+        apprécient jour après jour.
+      </p>
+
+      <div class="row g-3" id="product-list">
+        {% product_cards 8 %}
+      </div>
+
     </div>
-  </section>
+  </div>
+</section>
+
 
   <!-- ============== ACTUALITÉS ============== -->
-  <section id="actualites" class="container py-5 reveal delay-3">
-    <div class="d-flex align-items-center justify-content-between mb-3">
-      <h2 class="mb-0">Actualités</h2>
-      <a href="{% url 'news:list' %}" class="btn btn-outline-dark btn-sm btn-animated">Voir tout</a>
+<section id="actualites" class="container py-5 reveal delay-3">
+
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h2 class="mb-0">Actualités</h2>
+    <a href="{% url 'news:list' %}" class="btn btn-outline-dark btn-sm btn-animated">Voir tout</a>
+  </div>
+
+
+
+
+  <!-- 🟡 Commentaire style Noir & Jaune -->
+  <div class="promo-info d-flex align-items-start mb-4">
+    <i class="bi bi-info-circle text-warning fs-5 me-2"></i>
+    <p class="text-muted mb-0 section-text">
+      Restez informés des dernières nouvelles de La Grappe : activités, nouveautés,
+      événements culinaires et moments forts autour de notre cuisine locale.
+      Nous partageons ici tout ce qui fait vivre notre communauté gastronomique.
+    </p>
+  </div>
+
+  <!-- 🌍 Paragraphe orienté “culture & dynamique locale” -->
+  <p class="text-muted mb-5 section-text">
+    Nos actualités reflètent notre engagement envers la culture culinaire congolaise,
+    la valorisation des produits locaux ainsi que les initiatives que nous développons
+    pour rapprocher nos clients de l’authenticité et de la richesse de notre terroir.
+    Retrouvez régulièrement des articles sur nos plats, nos projets et nos partenariats locaux.
+  </p>
+
+  <div class="row g-3">
+    {% latest_news_cards 3 %}
+  </div>
+
+</section>
+
+<!-- ============== LOCALISATIONS ============== -->
+<section id="localisations" class="container py-5 reveal">
+
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h2 class="mb-0">Nos points de vente</h2>
+    <a href="{% url 'locations:index' %}" class="btn btn-outline-dark btn-sm btn-animated">
+      Voir toutes les localisations
+    </a>
+  </div>
+
+  <!-- 🟡 Bloc info -->
+  <div class="promo-info d-flex align-items-start mb-4">
+    <i class="bi bi-geo-alt-fill text-warning fs-5 me-2"></i>
+    <p class="text-muted mb-0 section-text">
+      La Grappe est présente dans plusieurs zones de Kinshasa afin de
+      se rapprocher de ses clients. Trouvez le point de vente le plus proche
+      et profitez de nos plats sur place ou en livraison.
+    </p>
+  </div>
+
+  <div class="row g-4 align-items-center">
+
+    <!-- 🗺️ Carte -->
+    <div class="col-lg-7">
+      <div id="home-map"
+           class="rounded shadow-sm"
+           style="height: 360px; background:#e9ecef;">
+      </div>
     </div>
-    <div class="row g-3">
-      {% latest_news_cards 3 %}
+
+    <!-- 📍 Infos -->
+    <div class="col-lg-5">
+      <h5 class="fw-bold mb-3">Présence locale</h5>
+      <p class="text-muted section-text">
+        Nos restaurants sont stratégiquement situés pour assurer
+        un accès rapide et un service efficace.
+        Chaque point de vente respecte les mêmes standards
+        de qualité et d’hygiène.
+      </p>
+
+      <ul class="list-unstyled text-muted">
+        <li class="mb-2">
+          <i class="bi bi-check-circle-fill text-warning me-2"></i>
+          Service sur place
+        </li>
+        <li class="mb-2">
+          <i class="bi bi-check-circle-fill text-warning me-2"></i>
+          Commande en ligne
+        </li>
+        <li class="mb-2">
+          <i class="bi bi-check-circle-fill text-warning me-2"></i>
+          Livraison rapide
+        </li>
+      </ul>
+
+      <a href="{% url 'locations:index' %}" class="btn btn-dark btn-animated mt-2">
+        Voir sur la carte
+      </a>
     </div>
-  </section>
+
+  </div>
+</section>
 
   <!-- ============== BANDEAU CTA ============== -->
+   <!--
   <section class="bg-dark text-white py-5 reveal">
     <div class="container d-flex flex-column flex-lg-row align-items-center justify-content-between">
       <div class="mb-3 mb-lg-0">
@@ -425,8 +537,11 @@
       {# Tu pourras ajouter ici un bouton "Commander" animé si tu veux #}
       {% endif %}
     </div>
-  </section>
+  </section> -->
 
+
+
+  
   <!-- ============== FOOTER ============== -->
   <footer id="contact" class="bg-dark text-white">
     <div class="container py-4 reveal">
@@ -462,68 +577,13 @@
   <!-- Bootstrap bundle -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-  <!-- Animation légère à l’ouverture de chaque dropdown -->
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      const toggles = document.querySelectorAll('.nav-link.dropdown-toggle');
-
-      toggles.forEach(function (toggle) {
-        toggle.addEventListener('shown.bs.dropdown', function () {
-          const menu = this.parentElement.querySelector('.account-dropdown');
-          if (!menu) return;
-          menu.classList.add('pulse-open');
-          setTimeout(() => menu.classList.remove('pulse-open'), 180);
-        });
-      });
-    });
-  </script>
-
-  <!-- Animations de scroll + hero caption + parallaxe -->
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      /* ===== Apparition au scroll (sections) ===== */
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(ent => {
-          if (ent.isIntersecting) {
-            ent.target.classList.add('show');
-            observer.unobserve(ent.target);
-          }
-        });
-      }, { threshold: 0.14 });
-
-      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-      /* ===== Animation des captions du hero à chaque slide ===== */
-      const heroCarousel = document.getElementById('heroCarousel');
-      if (heroCarousel) {
-        const animateCaption = () => {
-          const activeCaption = heroCarousel.querySelector('.carousel-item.active .hero-caption');
-          heroCarousel.querySelectorAll('.hero-caption').forEach(c => c.classList.remove('animate'));
-          if (activeCaption) {
-            void activeCaption.offsetWidth; // force reflow
-            activeCaption.classList.add('animate');
-          }
-        };
-        heroCarousel.addEventListener('slid.bs.carousel', animateCaption);
-        animateCaption();
-      }
-    });
-
-    /* ===== Parallaxe simple sur l'image active du hero ===== */
-    window.addEventListener('scroll', function () {
-      const activeImg = document.querySelector('#heroCarousel .carousel-item.active .hero-parallax');
-      if (!activeImg) return;
-      const offset = window.scrollY * 0.12;
-      activeImg.style.transform = 'translateY(' + offset + 'px) scale(1.15)';
-    });
-  </script>
-
   <!-- Badge panier (si lgCart défini) -->
   <script>
     if (typeof lgCart !== "undefined" && lgCart.syncBadge) {
       lgCart.syncBadge();
     }
   </script>
+
 
 </body>
 </html>

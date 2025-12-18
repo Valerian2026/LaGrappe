@@ -12,133 +12,8 @@
 
   <!-- Ton CSS -->
   <link rel="stylesheet" href="{% static 'menu/css/menu.css' %}">
+  <link rel="stylesheet" href="{% static 'menu/css/menu_in.css' %}">
 
-  <style>
-    /* ================= ANIMATIONS GLOBALES ================= */
-
-    /* Apparition douce au scroll */
-    .reveal {
-      opacity: 0;
-      transform: translateY(25px);
-      transition: opacity .6s ease-out, transform .6s ease-out;
-    }
-    .reveal.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    .reveal.delay-1 { transition-delay: .12s; }
-    .reveal.delay-2 { transition-delay: .24s; }
-    .reveal.delay-3 { transition-delay: .36s; }
-
-    /* Header animé */
-    .page-head {
-      background: linear-gradient(120deg, #212529, #343a40);
-      color: #fff;
-      box-shadow: 0 10px 25px rgba(0,0,0,.35);
-    }
-    .page-head h1,
-    .page-head p {
-      position: relative;
-    }
-    .page-head h1::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      bottom: -6px;
-      width: 60px;
-      height: 2px;
-      background: #ffc107;
-    }
-
-    /* Sous-nav (rubriques) animée */
-    .subnav {
-      white-space: nowrap;
-      overflow-x: auto;
-      scrollbar-width: thin;
-    }
-    .subnav a {
-      position: relative;
-      text-decoration: none;
-      padding-bottom: 2px;
-      font-weight: 500;
-    }
-    .subnav a::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      bottom: 0;
-      width: 0;
-      height: 2px;
-      background: #ffc107;
-      transition: width .25s ease-out;
-    }
-    .subnav a:hover::after {
-      width: 100%;
-    }
-
-    /* Cartes plats animées */
-    .dish-card {
-      transition: transform .22s ease-out, box-shadow .22s ease-out;
-      border-radius: 14px;
-      overflow: hidden;
-    }
-    .dish-card:hover {
-      transform: translateY(-6px);
-      box-shadow: 0 14px 30px rgba(0,0,0,.15);
-    }
-
-    /* Image zoom léger au survol */
-    .dish-img-wrap {
-      overflow: hidden;
-      border-bottom: 1px solid rgba(0,0,0,.04);
-    }
-    .dish-img-wrap img {
-      transform: scale(1.03);
-      transition: transform .4s ease-out;
-    }
-    .dish-card:hover .dish-img-wrap img {
-      transform: scale(1.08);
-    }
-
-    /* Badge promo plus « punchy » */
-    .badge-promo {
-      letter-spacing: .03em;
-      box-shadow: 0 8px 18px rgba(0,0,0,.35);
-    }
-
-    /* Bouton panier animé */
-    .btn-add-cart {
-      transition: transform .2s ease-out, box-shadow .2s ease-out;
-    }
-    .btn-add-cart:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 18px rgba(0,0,0,.25);
-    }
-
-    /* Ligne de séparation douce entre sections */
-    hr.section-separator {
-      border-color: rgba(0,0,0,.06);
-    }
-
-    /* Footer reveal + léger flou */
-    footer.bg-dark {
-      position: relative;
-      overflow: hidden;
-    }
-    footer.bg-dark::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at top left, rgba(255,193,7,.16), transparent 55%),
-                  radial-gradient(circle at bottom right, rgba(255,255,255,.1), transparent 60%);
-      opacity: .85;
-      pointer-events: none;
-    }
-    footer .container {
-      position: relative;
-      z-index: 1;
-    }
-  </style>
 </head>
 <body>
 
@@ -155,8 +30,8 @@
       <div id="navbarNav" class="collapse navbar-collapse">
         <ul class="navbar-nav ms-auto align-items-lg-center">
           <li class="nav-item"><a class="nav-link active" href="{% url 'home' %}">Accueil</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'about:page' %}">À propos</a></li>
-
+          <!--<li class="nav-item"><a class="nav-link" href="{% url 'about:page' %}">À propos</a></li>
+-->
           {% if request.user.is_authenticated and request.user.is_staff %}
             <li class="nav-item"><a class="nav-link" href="{% url 'menu:admin_category_list' %}">Rubriques</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'menu:admin_dish_list' %}">Plats</a></li>
@@ -173,7 +48,7 @@
     </div>
   </nav>
 
-  <!-- EN-TÊTE -->
+  <!-- EN-TÊTE 
   <header class="page-head reveal">
     <div class="container py-3">
       <h1 class="h3 mb-1">Notre Menu</h1>
@@ -182,7 +57,7 @@
       </p>
     </div>
   </header>
-
+-->
   <!-- SOUS-NAV dynamique (ancres sur les rubriques) -->
   <div class="bg-light border-bottom reveal delay-1">
     <div class="container">
@@ -203,11 +78,11 @@
       <section id="{{ c.slug }}" class="section-anchor py-3 reveal delay-1">
         <div class="d-flex align-items-center justify-content-between mb-3">
           <h2 class="h4 mb-0">{{ c.name }}</h2>
-          {% if request.user.is_authenticated and request.user.is_staff %}
+          <!--{% if request.user.is_authenticated and request.user.is_staff %}
             <a href="{% url 'menu:admin_dish_list' %}?category={{ c.id }}" class="btn btn-sm btn-outline-secondary">
               Gérer
             </a>
-          {% endif %}
+          {% endif %}-->
         </div>
 
         <div class="row g-3">
@@ -231,7 +106,7 @@
                   <div class="card-body">
                     <div class="d-flex justify-content-between align-items-start mb-1">
                       <h5 class="card-title mb-0">{{ d.name }}</h5>
-
+                      <!--  
                       {% if d.is_promo %}
                         <div class="text-end">
                           <div class="text-muted text-decoration-line-through small">{{ d.price|floatformat:0 }} $US</div>
@@ -240,6 +115,7 @@
                       {% else %}
                         <div class="fw-bold">{{ d.price|floatformat:0 }} $US</div>
                       {% endif %}
+                      -->
                     </div>
 
                     {% if d.description %}
@@ -247,12 +123,15 @@
                     {% endif %}
 
                     <!-- Ajoute le prix promo au panier si promo -->
+                     <!--
                     <form action="{% url 'cart:add' d.id %}" method="post" class="d-grid">
                       {% csrf_token %}
                       <button class="btn btn-warning w-100 text-dark fw-semibold btn-add-cart" type="submit">
                         <i class="bi bi-bag me-1"></i> Ajouter au panier
                       </button>
                     </form>
+                    -->
+
                   </div>
                 </div>
               </div>

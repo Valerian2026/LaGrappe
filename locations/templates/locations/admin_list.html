@@ -1,56 +1,266 @@
 {% load static %}
-<!doctype html><html lang="fr"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Emplacements — Admin</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<style>
-:root{--brand-yellow:#ffc107;--brand-dark:#212529}
-html,body{height:100%} body{display:flex;flex-direction:column;background:#fff}
-main{flex:1} .navbar-dark{background:var(--brand-dark)} .btn-warning{background:var(--brand-yellow);border-color:var(--brand-yellow)}
-</style>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Emplacements — Admin | La Grappe</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Icons (pour les boutons) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+  <style>
+    :root{
+      --brand-yellow:#ffc107;
+      --brand-dark:#212529;
+    }
+
+    html,body{
+      height:100%;
+    }
+
+    body{
+      display:flex;
+      flex-direction:column;
+      background:#ffffff;
+      color:#212529;
+      font-family: Arial, sans-serif;
+    }
+
+    main{
+      flex:1;
+    }
+
+    .navbar{
+      background:var(--brand-dark);
+    }
+
+    .navbar-brand img{
+      height:50px;
+    }
+
+    .btn-warning{
+      background:var(--brand-yellow);
+      border-color:var(--brand-yellow);
+      color:#111;
+      font-weight:600;
+    }
+    .btn-warning:hover{
+      background:#e0ac07;
+      border-color:#e0ac07;
+    }
+
+    /* HEADER ADMIN */
+    .page-header{
+      background-color:#212529;
+      color:#fff;
+      border-bottom:1px solid #343a40;
+    }
+    .page-header h1{
+      font-size:1.5rem;
+      font-weight:700;
+    }
+    .page-header .sub-text{
+      font-size:.9rem;
+      color:#adb5bd;
+    }
+    .page-chip{
+      display:inline-flex;
+      align-items:center;
+      gap:.35rem;
+      padding:.2rem .75rem;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,0.18);
+      background:rgba(0,0,0,0.25);
+      font-size:.75rem;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+    }
+
+    /* CARTE TABLE */
+    .admin-card{
+      background:#ffffff;
+      border-radius:12px;
+      border:1px solid #e9ecef;
+      box-shadow:0 10px 30px rgba(0,0,0,.04);
+      padding:1rem 1rem 0.75rem;
+    }
+
+    .search-input{
+      border-radius:10px;
+    }
+
+    .table thead th{
+      font-size:.8rem;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:#868e96;
+      border-top:none;
+    }
+    .table tbody td{
+      vertical-align:middle;
+      font-size:.9rem;
+    }
+
+    .badge-active{
+      background:#d1f7c4;
+      color:#17601c;
+      border-radius:999px;
+      padding:.15rem .6rem;
+      font-size:.75rem;
+      font-weight:600;
+    }
+    .badge-inactive{
+      background:#ffe3e3;
+      color:#b02a37;
+      border-radius:999px;
+      padding:.15rem .6rem;
+      font-size:.75rem;
+      font-weight:600;
+    }
+
+    footer{
+      border-top:1px solid #343a40;
+    }
+  </style>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark">
-  <div class="container"><a class="navbar-brand" href="{% url 'home' %}">La Grappe</a></div>
-</nav>
 
-<main class="container py-4">
-  <div class="d-flex align-items-center justify-content-between mb-3">
-    <h3 class="m-0">Emplacements</h3>
-    <a class="btn btn-warning" href="{% url 'locations:admin_create' %}">Ajouter</a>
-  </div>
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
+        <img src="{% static 'img/logo-header.png' %}" alt="Logo La Grappe" class="me-2">
+        <span class="fw-bold text-white">La Grappe</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAdmin">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNavAdmin">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'home' %}">Accueil</a>
+          </li>
+        
+        </ul>
+      </div>
+    </div>
+  </nav>
 
-  <form class="mb-3 d-flex" method="get">
-    <input class="form-control me-2" name="q" value="{{ q }}" placeholder="Rechercher...">
-    <button class="btn btn-outline-secondary">Filtrer</button>
-  </form>
+  <!-- HEADER ADMIN -->
+  <header class="page-header py-3">
+    <div class="container d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-2">
+      <div>
+        <div class="page-chip mb-1">
+          <i class="bi bi-gear-fill"></i><span>Gestion des points</span>
+        </div>
+        <h1 class="mb-0">Emplacements La Grappe</h1>
+        <p class="sub-text mb-0">
+          Créez, éditez et gérez les points de vente affichés sur la carte client.
+        </p>
+      </div>
+      <div class="d-flex gap-2">
+        <a class="btn btn-warning" href="{% url 'locations:admin_create' %}">
+          <i class="bi bi-plus-circle me-1"></i> Ajouter un emplacement
+        </a>
+      </div>
+    </div>
+  </header>
 
-  <div class="table-responsive bg-white rounded shadow-sm">
-    <table class="table table-sm align-middle mb-0">
-      <thead class="table-light">
-        <tr><th>Nom</th><th>Ville</th><th>Actif</th><th>Coordonnées</th><th class="text-end">Actions</th></tr>
-      </thead>
-      <tbody>
-        {% for l in locations %}
-          <tr>
-            <td>{{ l.name }}</td>
-            <td>{{ l.city }}</td>
-            <td>{% if l.is_active %}✅{% else %}❌{% endif %}</td>
-            <td class="small text-muted">{% if l.latitude and l.longitude %}{{ l.latitude }}, {{ l.longitude }}{% endif %}</td>
-            <td class="text-end">
-              <a class="btn btn-sm btn-outline-secondary" href="{% url 'locations:admin_edit' l.pk %}">Éditer</a>
-              <a class="btn btn-sm btn-outline-danger" href="{% url 'locations:admin_delete' l.pk %}">Supprimer</a>
-            </td>
-          </tr>
-        {% empty %}
-          <tr><td colspan="5" class="text-center py-3 text-muted">Aucun emplacement.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</main>
+  <!-- CONTENU -->
+  <main class="container py-4">
+    <div class="admin-card mb-3">
+      <!-- Barre de recherche -->
+      <form class="mb-3" method="get">
+        <div class="row g-2 align-items-center">
+          <div class="col-md-8">
+            <input class="form-control search-input"
+                   name="q"
+                   value="{{ q }}"
+                   placeholder="Rechercher par nom, ville...">
+          </div>
+          <div class="col-md-4 text-md-end">
+            <button class="btn btn-outline-secondary">
+              <i class="bi bi-filter me-1"></i> Filtrer
+            </button>
+          </div>
+        </div>
+      </form>
 
-<footer class="bg-dark text-white mt-auto">
-  <div class="container py-4"><p class="text-center text-white-50 mb-0">&copy; 2025 La Grappe</p></div>
-</footer>
-</body></html>
+      <!-- Tableau -->
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Nom</th>
+              <th>Ville</th>
+              <th>Statut</th>
+              <th>Coordonnées</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for l in locations %}
+              <tr>
+                <td class="fw-semibold">{{ l.name }}</td>
+                <td>{{ l.city }}</td>
+                <td>
+                  {% if l.is_active %}
+                    <span class="badge-active"><i class="bi bi-check-circle me-1"></i>Actif</span>
+                  {% else %}
+                    <span class="badge-inactive"><i class="bi bi-x-circle me-1"></i>Inactif</span>
+                  {% endif %}
+                </td>
+                <td class="small text-muted">
+                  {% if l.latitude and l.longitude %}
+                    {{ l.latitude }}, {{ l.longitude }}
+                  {% else %}
+                    <span class="text-danger">Non défini</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  <a class="btn btn-sm btn-outline-secondary" href="{% url 'locations:admin_edit' l.pk %}">
+                    <i class="bi bi-pencil-square"></i>
+                  </a>
+                  <a class="btn btn-sm btn-outline-danger" href="{% url 'locations:admin_delete' l.pk %}">
+                    <i class="bi bi-trash"></i>
+                  </a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="5" class="text-center py-3 text-muted">
+                  Aucun emplacement.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-dark text-white mt-auto">
+    <div class="container py-4">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <h6>La Grappe</h6>
+          <p class="text-white-50 mb-0">Interface d’administration des points de vente.</p>
+        </div>
+        <div class="col-md-4">
+          <h6>Support interne</h6>
+          <p class="text-white-50 mb-0">Contactez le gérant pour toute modification globale.</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+          <p class="text-white-50 mb-0">&copy; 2025 La Grappe — Backoffice</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

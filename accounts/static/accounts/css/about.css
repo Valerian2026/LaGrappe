@@ -1,0 +1,169 @@
+:root{
+      --brand-yellow:#ffc107;
+      --brand-dark:#212529;
+    }
+
+    body{
+      font-family: Arial, sans-serif;
+      background-color:#ffffff;
+      color:#212529;
+    }
+
+    .navbar-brand img{ height:70px; }
+
+    .section-title{
+      font-weight:700;
+      margin-bottom:1rem;
+    }
+
+    .section-eyebrow{
+      text-transform:uppercase;
+      font-size:.75rem;
+      letter-spacing:.16em;
+      color:var(--brand-yellow);
+      margin-bottom:.3rem;
+    }
+
+    /* ===== HERO AVEC SLIDER ===== */
+    .about-hero{
+      position:relative;
+      height:55vh;
+      min-height:320px;
+      overflow:hidden;
+    }
+    .about-hero .carousel,
+    .about-hero .carousel-inner,
+    .about-hero .carousel-item,
+    .about-hero .about-hero-img{
+      height:100%;
+    }
+    .about-hero .about-hero-img{
+      object-fit:cover;
+      filter:brightness(.55);
+      transform:scale(1.03);
+    }
+    .about-hero-overlay{
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      color:#fff;
+      padding:0 1.5rem;
+      background:linear-gradient(to bottom, rgba(0,0,0,.4), rgba(0,0,0,.75));
+      animation: fadeDown .9s ease-out forwards;
+    }
+    .about-hero h1{
+      font-weight:700;
+      margin-bottom:.7rem;
+    }
+    .about-hero p{
+      max-width:640px;
+      margin:0 auto;
+      color:rgba(255,255,255,.78);
+    }
+
+    /* ===== ANIMATIONS GLOBALES ===== */
+    @keyframes fadeDown{
+      from{ opacity:0; transform:translateY(-20px); }
+      to{ opacity:1; transform:translateY(0); }
+    }
+
+    .reveal{
+      opacity:0;
+      transform:translateY(40px);
+      transition:opacity .6s ease-out, transform .6s ease-out;
+    }
+    .reveal.show{
+      opacity:1;
+      transform:translateY(0);
+    }
+    .reveal-delay-1{ transition-delay:.1s; }
+    .reveal-delay-2{ transition-delay:.2s; }
+    .reveal-delay-3{ transition-delay:.3s; }
+
+    .about-highlight{
+      border-left:3px solid var(--brand-yellow);
+      padding-left:1rem;
+      margin-top:1rem;
+      font-style:italic;
+      color:#555;
+      font-size:.95rem;
+    }
+
+    /* ===== CARTES ÉQUIPE ===== */
+
+    .team-card img {
+      width: 110px;        /* ajuste ici : 80px / 100px / 120px */
+      height: 110px;
+      object-fit: cover;  /* évite les déformations */
+    }
+
+    .team-card{
+      border:1px solid #e9ecef;
+      border-radius:12px;
+      padding:20px;
+      transition:.25s;
+      background:#ffffff;
+    }
+    .team-card img{
+      transition:.25s;
+    }
+    .team-card:hover{
+      box-shadow:0 14px 32px rgba(0,0,0,.12);
+      transform: translateY(-4px);
+    }
+    .team-card:hover img{
+      transform:scale(1.04);
+    }
+
+    /* ===== CARTES ENGAGEMENTS ===== */
+    .commit-card{
+      border-radius:12px;
+      border:1px solid #e9ecef;
+      background:#ffffff;
+      padding:1.25rem 1.1rem;
+      height:100%;
+      display:flex;
+      flex-direction:column;
+      gap:.4rem;
+      transition:.25s;
+    }
+    .commit-card:hover{
+      box-shadow:0 14px 32px rgba(0,0,0,.08);
+      transform:translateY(-3px);
+    }
+    .commit-icon{
+      width:32px;
+      height:32px;
+      border-radius:50%;
+      background:rgba(0,0,0,0.03);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:1.1rem;
+      color:var(--brand-dark);
+    }
+    .commit-title{
+      font-size:.9rem;
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      font-weight:600;
+    }
+    .commit-text{
+      font-size:.88rem;
+      color:#6c757d;
+    }
+
+    /* Badge Bonjour {user} (si utilisé ailleurs) */
+    .greet-badge{
+      background: var(--brand-yellow);
+      color:#111;
+      font-weight:700;
+      padding:2px 10px;
+      border-radius:999px;
+      display:inline-block;
+      line-height:1.2;
+    }
+    .nav-link .greet-badge{ margin-left:.35rem; }

@@ -13,13 +13,14 @@
         {% if d.description %}<p class="text-muted small mb-2">{{ d.description }}</p>{% endif %}
 
         <!-- NOUVEAU: ajout serveur -->
+         <!--
         <form action="{% url 'cart:add' d.id %}" method="post" class="d-grid">
           {% csrf_token %}
           <button class="btn btn-warning w-100 text-dark fw-semibold" type="submit">
             <i class="bi bi-bag me-1"></i> Ajouter au panier
           </button>
         </form>
-
+        -->
       </div>
     </div>
   </div>

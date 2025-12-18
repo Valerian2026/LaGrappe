@@ -15,12 +15,102 @@
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 
   <style>
-    :root{ --brand-yellow:#ffc107; --brand-dark:#212529; }
-    body{ font-family: Arial, sans-serif; }
-    .navbar-brand img{ height:70px; }
-    #map{ height: 420px; border-radius: 12px; border:1px solid #e9ecef; }
-    .badge-open{ background:var(--brand-yellow); color:#111; font-weight:700; }
-    .info-card{ border:1px solid #e9ecef; border-radius:12px; padding:16px; }
+    :root{
+      --brand-yellow:#ffc107;
+      --brand-dark:#212529;
+    }
+
+    body{
+      font-family: Arial, sans-serif;
+      background:#ffffff;
+      color:#212529;
+    }
+
+    .navbar-brand img{
+      height:70px;
+    }
+
+    /* HEADER */
+    .page-header{
+      background-color:#212529;
+      color:#fff;
+    }
+
+    .page-header h1{
+      font-size:1.6rem;
+      font-weight:700;
+    }
+
+    .page-header small{
+      font-size:.9rem;
+    }
+
+    /* MAP */
+    #map{
+      height: 420px;
+      border-radius: 12px;
+      border:1px solid #e9ecef;
+      overflow:hidden;
+    }
+
+    /* INFO CARD */
+    .info-card{
+      border:1px solid #e9ecef;
+      border-radius:12px;
+      padding:18px 16px;
+      background:#ffffff;
+      box-shadow:0 6px 18px rgba(0,0,0,.03);
+    }
+
+    .info-card h5{
+      font-weight:600;
+    }
+
+    .info-label{
+      font-size:.82rem;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:#868e96;
+      margin-bottom:.15rem;
+    }
+
+    .info-value{
+      font-size:.95rem;
+    }
+
+    .badge-open{
+      background:var(--brand-yellow);
+      color:#111;
+      font-weight:700;
+      border-radius:999px;
+      padding:.2rem .75rem;
+      font-size:.8rem;
+    }
+
+    .chip-meta{
+      display:inline-flex;
+      align-items:center;
+      gap:.35rem;
+      padding:.25rem .8rem;
+      border-radius:999px;
+      border:1px solid #e9ecef;
+      font-size:.8rem;
+      background:#f8f9fa;
+      margin-right:.5rem;
+      margin-bottom:.35rem;
+    }
+
+    .section-title{
+      font-size:.9rem;
+      text-transform:uppercase;
+      letter-spacing:.11em;
+      color:#adb5bd;
+      margin-bottom:.5rem;
+    }
+
+    footer{
+      border-top:1px solid #343a40;
+    }
   </style>
 </head>
 <body class="bg-white">
@@ -38,29 +128,37 @@
       <div class="collapse navbar-collapse" id="navbarNav">
         <ul class="navbar-nav ms-auto align-items-lg-center">
           <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Acceuil</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'locations:index' %}">Localisations</a></li>
+          <!--<li class="nav-item"><a class="nav-link active" href="{% url 'locations:index' %}">Localisations</a></li>
           {% if request.user.is_staff %}
             <li class="nav-item"><a class="nav-link" href="{% url 'locations:admin_list' %}">Emplacements (Admin)</a></li>
           {% endif %}
-          <li class="nav-item"><a class="nav-link" href="{% url 'about:page' %}">À propos</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'about:page' %}">À propos</a></li>-->
         </ul>
       </div>
     </div>
   </nav>
 
   <!-- EN-TÊTE -->
-  <header class="bg-dark text-white py-4 mb-3">
+  <header class="page-header py-4 mb-3">
     <div class="container d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
       <div>
+        <div class="text-uppercase small text-warning mb-1">
+          <i class="bi bi-geo-alt-fill me-1"></i> Point La Grappe
+        </div>
         <h1 class="mb-1">{{ loc.name }}</h1>
         <p class="mb-0 text-white-50">
-          {% if loc.address %}{{ loc.address }}{% endif %}{% if loc.city %}{% if loc.address %}, {% endif %}{{ loc.city }}{% endif %}
+          {% if loc.address %}{{ loc.address }}{% endif %}
+          {% if loc.city %}
+            {% if loc.address %}, {% endif %}{{ loc.city }}
+          {% endif %}
         </p>
       </div>
-      <div class="d-flex gap-2">
-        <a class="btn btn-outline-light" href="{% url 'locations:index' %}"><i class="bi bi-arrow-left"></i> Retour à la liste</a>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-light btn-sm" href="{% url 'locations:index' %}">
+          <i class="bi bi-arrow-left"></i> Retour à la liste
+        </a>
         {% if loc.latitude and loc.longitude %}
-          <a class="btn btn-warning text-dark" target="_blank"
+          <a class="btn btn-warning text-dark btn-sm" target="_blank"
              href="https://www.google.com/maps/dir/?api=1&destination={{ loc.latitude }},{{ loc.longitude }}">
             <i class="bi bi-sign-turn-right"></i> Itinéraire
           </a>
@@ -72,6 +170,7 @@
   <!-- CONTENU -->
   <main class="container pb-5">
     <div class="row g-4">
+      <!-- Colonne carte -->
       <div class="col-lg-7">
         <div id="map" aria-label="Carte de l'emplacement"></div>
         {% if not loc.latitude or not loc.longitude %}
@@ -81,38 +180,82 @@
         {% endif %}
       </div>
 
+      <!-- Colonne infos -->
       <div class="col-lg-5">
         <div class="info-card">
-          <h5 class="mb-3">Informations</h5>
-          <dl class="row mb-0">
-            <dt class="col-sm-4">Nom</dt>
-            <dd class="col-sm-8">{{ loc.name }}</dd>
+          <h5 class="mb-3">Informations sur le point</h5>
 
-            {% if loc.address or loc.city %}
-              <dt class="col-sm-4">Adresse</dt>
-              <dd class="col-sm-8">
-                {% if loc.address %}{{ loc.address }}{% endif %}
-                {% if loc.city %}{% if loc.address %}, {% endif %}{{ loc.city }}{% endif %}
-              </dd>
-            {% endif %}
+          <div class="mb-3">
+            <div class="info-label">Nom du point</div>
+            <div class="info-value fw-semibold">{{ loc.name }}</div>
+          </div>
 
-            {% if loc.phone %}
-              <dt class="col-sm-4">Téléphone</dt>
-              <dd class="col-sm-8"><a href="tel:{{ loc.phone }}">{{ loc.phone }}</a></dd>
-            {% endif %}
+          {% if loc.address or loc.city %}
+          <div class="mb-3">
+            <div class="info-label">Adresse</div>
+            <div class="info-value">
+              {% if loc.address %}{{ loc.address }}{% endif %}
+              {% if loc.city %}
+                {% if loc.address %}, {% endif %}{{ loc.city }}
+              {% endif %}
+            </div>
+          </div>
+          {% endif %}
 
-            {% if loc.opening_hours %}
-              <dt class="col-sm-4">Horaires</dt>
-              <dd class="col-sm-8"><span class="badge badge-open">{{ loc.opening_hours }}</span></dd>
-            {% endif %}
+          {% if loc.phone %}
+          <div class="mb-3">
+            <div class="info-label">Téléphone</div>
+            <div class="info-value">
+              <a href="tel:{{ loc.phone }}" class="text-decoration-none">
+                <i class="bi bi-telephone me-1"></i>{{ loc.phone }}
+              </a>
+            </div>
+          </div>
+          {% endif %}
 
-            {% if loc.latitude and loc.longitude %}
-              <dt class="col-sm-4">Coordonnées</dt>
-              <dd class="col-sm-8">
+          {% if loc.opening_hours %}
+          <div class="mb-3">
+            <div class="info-label">Horaires</div>
+            <div class="info-value">
+              <span class="badge-open">{{ loc.opening_hours }}</span>
+            </div>
+          </div>
+          {% endif %}
+
+          {% if loc.latitude and loc.longitude %}
+          <div class="mb-3">
+            <div class="info-label">Coordonnées GPS</div>
+            <div class="info-value">
+              <span class="chip-meta">
+                <i class="bi bi-compass"></i>
                 {{ loc.latitude }}, {{ loc.longitude }}
-              </dd>
-            {% endif %}
-          </dl>
+              </span>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- Petit bloc "raccourcis" style Saxon -->
+          <hr class="my-3">
+          <div>
+            <div class="section-title">Raccourcis</div>
+            <div class="d-flex flex-wrap gap-2">
+              {% if loc.phone %}
+                <a href="tel:{{ loc.phone }}" class="btn btn-sm btn-outline-secondary">
+                  <i class="bi bi-telephone-outbound"></i> Appeler
+                </a>
+              {% endif %}
+              {% if loc.latitude and loc.longitude %}
+                <a class="btn btn-sm btn-outline-secondary" target="_blank"
+                   href="https://www.google.com/maps/search/?api=1&query={{ loc.latitude }},{{ loc.longitude }}">
+                  <i class="bi bi-map"></i> Ouvrir sur Maps
+                </a>
+              {% endif %}
+              <a href="{% url 'locations:index' %}" class="btn btn-sm btn-light">
+                <i class="bi bi-list-ul"></i> Voir tous les points
+              </a>
+            </div>
+          </div>
+
         </div>
       </div>
     </div>
@@ -121,6 +264,27 @@
   <!-- FOOTER -->
   <footer class="bg-dark text-white">
     <div class="container py-4">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <h6>La Grappe</h6>
+          <p class="text-white-50 mb-0">Saveurs locales & service rapide.</p>
+        </div>
+        <div class="col-md-4">
+          <h6>Horaires</h6>
+          <p class="text-white-50 mb-1">Lun–Dim : 07h – 21h</p>
+          <h6>Adresse</h6>
+          <p class="text-white-50 mb-0">Kinshasa, RDC</p>
+        </div>
+        <div class="col-md-4">
+          <h6>Suivez-nous</h6>
+          <div class="d-flex gap-3">
+            <a href="#" class="text-white-50"><i class="bi bi-facebook fs-4"></i></a>
+            <a href="#" class="text-white-50"><i class="bi bi-instagram fs-4"></i></a>
+            <a href="#" class="text-white-50"><i class="bi bi-tiktok fs-4"></i></a>
+          </div>
+        </div>
+      </div>
+      <hr class="border-secondary my-3">
       <p class="text-center text-white-50 mb-0">&copy; 2025 La Grappe — Tous droits réservés</p>
     </div>
   </footer>
@@ -128,15 +292,14 @@
   <!-- JS -->
   <script>
     // Valeurs préparées côté Django (null si absentes)
-    const LAT = {{ loc.latitude|default:"null" }};
-    const LNG = {{ loc.longitude|default:"null" }};
+    const LAT   = {{ loc.latitude|default:"null" }};
+    const LNG   = {{ loc.longitude|default:"null" }};
     const TITLE = "{{ loc.name|escapejs }}";
 
     window.addEventListener('DOMContentLoaded', () => {
-      // Centre par défaut sur Kinshasa si coord. manquantes
       const hasCoords = (LAT !== null && LNG !== null);
-      const center = hasCoords ? [LAT, LNG] : [-4.325, 15.322];
-      const zoom = hasCoords ? 15 : 12;
+      const center = hasCoords ? [LAT, LNG] : [-4.325, 15.322];  // Kinshasa
+      const zoom   = hasCoords ? 15 : 12;
 
       const map = L.map('map').setView(center, zoom);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
